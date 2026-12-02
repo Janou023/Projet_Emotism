@@ -47,7 +47,7 @@
       "Je ne sais pas où il est."
     ],
     "pensees": [
-      "Mince j'ai perdu mon ticket. Si je ne le présente pas, c'est maman qui va devoir payer, elle ne va pas être contente."
+     (Pensée :) "Mince j'ai perdu mon ticket. Si je ne le présente pas, c'est maman qui va devoir payer, elle ne va pas être contente."
     ],
     "question": {
       "question": "Quelle émotion peux-tu ressentir dans cette situation ? Glisse la carte émotion correspondante dans la bulle."
@@ -140,7 +140,7 @@
     "num": 9,
     "phrases": [],
     "pensees": [
-      "Ce monsieur est super énervant, je m'en vais. Je n'ai pas envie de me laisser déborder par la colère..."
+     (Pensée :) "Ce monsieur est super énervant, je m'en vais. Je n'ai pas envie de me laisser déborder par la colère..."
     ],
     "question": {},
     "indice": "",
