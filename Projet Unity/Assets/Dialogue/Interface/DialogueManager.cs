@@ -30,10 +30,15 @@ public class DialogueManager : MonoBehaviour
     public Sprite defaultPlayerSprite;      // conservé pour ta scène
     public Sprite defaultNPCColorSprite;    // sprite affiché si le personnage n'a pas de portrait
     public Sprite portraitPenseeJoueur;
+    [Tooltip("Bulle de pensée affichée à la place de la boîte de dialogue. Vide = Resources/BullePensee.")]
+    public Sprite bullePensee;
 
     [Header("Historique (optionnel)")]
     public DialogueHistory dialogueHistory;
-    public string nomJoueur = "Moi";         // nom affiché pour les pensées
+    public string nomJoueur = "Moi";         // nom affiché pour les pensées tant que le joueur n'a pas choisi son prénom
+
+    /// <summary>Prénom choisi par le joueur (ou « Moi » par défaut) : à utiliser partout dans les dialogues.</summary>
+    public string NomAffichageJoueur { get { return NomJoueur.Obtenir(nomJoueur); } }
 
     [Header("Interface liée au dialogue")]
     [Tooltip("Affichés pendant un dialogue, cachés à la fin : Cadre, boutons Hist. / Carte...")]
@@ -205,8 +210,11 @@ public class DialogueManager : MonoBehaviour
         Dialogue d = lignes[index];
         bool pensee = d.pensee || d.personnage == null;
 
-        // Pensée du joueur : on affiche "Moi" comme nom
-        AfficherNom(true, pensee ? nomJoueur : d.personnage.nom);
+        // Pensée du joueur : on affiche son prénom ; le personnage « joueur » des JSON aussi
+        string nomAffiche = pensee ? NomAffichageJoueur : NomJoueur.NomAffiche(d.personnage.nom, nomJoueur);
+        string texteLigne = NomJoueur.Appliquer(d.texte, nomJoueur);
+        AfficherNom(true, nomAffiche);
+        AppliquerFondBoite(pensee);
         textDialogue.fontStyle = pensee ? FontStyles.Italic : FontStyles.Normal;
 
         if (pensee)
@@ -230,7 +238,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         if (dialogueHistory != null)
-            dialogueHistory.Add(pensee ? nomJoueur : d.personnage.nom, pensee ? "<i>" + d.texte + "</i>" : d.texte);
+            dialogueHistory.Add(nomAffiche, pensee ? "<i>" + texteLigne + "</i>" : texteLigne);
 
         if (typingRoutine != null)
         {
@@ -238,7 +246,7 @@ public class DialogueManager : MonoBehaviour
             if (SoundsManager.Instance != null)
                 SoundsManager.Instance.StopTypingSound();
         }
-        typingRoutine = StartCoroutine(Ecrire(d.texte));
+        typingRoutine = StartCoroutine(Ecrire(texteLigne));
     }
 
     IEnumerator Ecrire(string texte)
@@ -306,6 +314,7 @@ public class DialogueManager : MonoBehaviour
     /// <summary>Affiche un texte fixe dans la boîte (sans avancer) : question en attente d'une réponse.</summary>
     public void AfficherInvite(string texte)
     {
+        texte = NomJoueur.Appliquer(texte, nomJoueur);
         Masquer();
         MettreInviteAuPremierPlan();
         AppliquerReglages();
@@ -351,6 +360,7 @@ public class DialogueManager : MonoBehaviour
         AfficherNom(false, "");
         if (textDialogue != null) textDialogue.gameObject.SetActive(false);
         bool afficherQuestion = !string.IsNullOrWhiteSpace(invite);
+        invite = NomJoueur.Appliquer(invite, nomJoueur);
         questionText.text = invite ?? "";
         questionText.gameObject.SetActive(afficherQuestion);
         if (dialogueHistory != null && !string.IsNullOrEmpty(invite))
@@ -379,7 +389,7 @@ public class DialogueManager : MonoBehaviour
                 continue;
             }
 
-            label.text = textes[i];
+            label.text = NomJoueur.Appliquer(textes[i], nomJoueur);
             button.onClick.RemoveAllListeners();
             int index = i;
             button.onClick.AddListener(() => Choisir(index));
@@ -533,7 +543,99 @@ public class DialogueManager : MonoBehaviour
         if (textDialogue != null) textDialogue.gameObject.SetActive(true);
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
         if (continueIcon != null) continueIcon.SetActive(false);
+        AppliquerFondBoite(false);   // la bulle de pensée ne reste pas pour les questions ni le dialogue suivant
         IsActive = false;
+    }
+
+    Image imagePanneau;
+    Sprite fondBoiteInitial;
+    Image.Type typeFondInitial;
+    bool fondBoiteMemorise;
+    RectTransform rectTexte;
+    Vector2 texteOffsetMinInitial, texteOffsetMaxInitial;
+
+    // Marges du texte dans la bulle (part de la taille de la boîte) pour qu'il reste dans le nuage
+    const float MargeBulleX = 0.09f;
+    const float MargeBulleHaut = 0.17f;
+    const float MargeBulleBas = 0.17f;
+    // Hauteur ajoutée à la boîte pour une pensée (part de sa hauteur d'origine) : la bulle s'étire vers le haut et le bas
+    const float AgrandissementBulle = 0.45f;
+    float hauteurBoiteInitiale;
+    // Descente de la pastille du prénom pendant une pensée (part de la hauteur ajoutée à la boîte)
+    const float DescenteNomBulle = 0.4f;
+    RectTransform rectNom;
+    Vector2 positionNomInitiale;
+    Color couleurFondInitiale;
+    bool preserveAspectInitial;
+    TextAlignmentOptions alignementInitial;
+
+    /// <summary>Bulle de pensée pour les pensées du joueur, boîte habituelle sinon.</summary>
+    void AppliquerFondBoite(bool pensee)
+    {
+        if (dialoguePanel == null) return;
+        if (!fondBoiteMemorise)
+        {
+            imagePanneau = dialoguePanel.GetComponent<Image>();
+            if (imagePanneau == null) return;
+            fondBoiteInitial = imagePanneau.sprite;
+            typeFondInitial = imagePanneau.type;
+            preserveAspectInitial = imagePanneau.preserveAspect;
+            couleurFondInitiale = imagePanneau.color;
+            GameObject cibleNom = pastilleNom != null ? pastilleNom : (textNom != null ? textNom.gameObject : null);
+            rectNom = cibleNom != null ? cibleNom.GetComponent<RectTransform>() : null;
+            if (rectNom != null) positionNomInitiale = rectNom.anchoredPosition;
+            hauteurBoiteInitiale = dialoguePanelRect != null ? dialoguePanelRect.rect.height : 0f;
+            alignementInitial = textDialogue != null ? textDialogue.alignment : TextAlignmentOptions.TopLeft;
+            rectTexte = textDialogue != null ? textDialogue.rectTransform : null;
+            if (rectTexte != null)
+            {
+                texteOffsetMinInitial = rectTexte.offsetMin;
+                texteOffsetMaxInitial = rectTexte.offsetMax;
+            }
+            fondBoiteMemorise = true;
+        }
+        if (imagePanneau == null) return;
+
+        if (rectTexte != null)
+        {
+            rectTexte.offsetMin = texteOffsetMinInitial;
+            rectTexte.offsetMax = texteOffsetMaxInitial;
+        }
+        imagePanneau.preserveAspect = preserveAspectInitial;
+        if (dialoguePanelRect != null) dialoguePanelRect.sizeDelta = tailleDialogueInitiale;
+        imagePanneau.color = couleurFondInitiale;
+        if (rectNom != null) rectNom.anchoredPosition = positionNomInitiale;
+        if (textDialogue != null) textDialogue.alignment = alignementInitial;
+
+        if (pensee)
+        {
+            if (bullePensee == null) bullePensee = Resources.Load<Sprite>("BullePensee");
+            if (bullePensee != null)
+            {
+                imagePanneau.sprite = bullePensee;
+                imagePanneau.type = Image.Type.Simple;
+                imagePanneau.color = Color.white;   // pas de teinte sombre sur la bulle
+                imagePanneau.preserveAspect = false;   // la bulle s'étire sur toute la boîte
+                if (rectTexte != null && dialoguePanelRect != null)
+                {
+                    // La bulle couvre toute la boîte : les marges se calculent sur sa taille
+                    float ajout = hauteurBoiteInitiale * AgrandissementBulle;
+                    dialoguePanelRect.sizeDelta = tailleDialogueInitiale + new Vector2(0f, ajout);
+                    if (rectNom != null)
+                        rectNom.anchoredPosition = positionNomInitiale - new Vector2(0f, ajout * DescenteNomBulle);
+                    Vector2 dessin = new Vector2(dialoguePanelRect.rect.width, hauteurBoiteInitiale + ajout);
+                    Vector2 vide = Vector2.zero;
+                    rectTexte.offsetMin = texteOffsetMinInitial
+                        + vide + new Vector2(dessin.x * MargeBulleX, dessin.y * MargeBulleBas);
+                    rectTexte.offsetMax = texteOffsetMaxInitial
+                        - vide - new Vector2(dessin.x * MargeBulleX, dessin.y * MargeBulleHaut);
+                    if (textDialogue != null) textDialogue.alignment = TextAlignmentOptions.MidlineLeft;
+                }
+                return;
+            }
+        }
+        imagePanneau.sprite = fondBoiteInitial;
+        imagePanneau.type = typeFondInitial;
     }
 
     void RestaurerTailleDialogue()

@@ -49,7 +49,10 @@ public class CarteReponseUI : MonoBehaviour
     const string MessageErreur = "Erreur, voulez-vous recommencer ?";
     const string MessageSansIndice = "Aucun indice n’est disponible pour cette question.";
     const string MessageSansSolution = "La solution n’est pas encore renseignée dans le JSON.";
-    const int OrdreCanvasEmplacementCarte = 110;
+    // Juste SOUS le carnet (ordre 20 en sélection, 35 en consultation) : l'emplacement ne doit pas
+    // recouvrir les cartes à glisser. Le dépôt reste possible : le carnet ne bloque plus les clics
+    // pendant qu'une carte est glissée (voir UIClasseur.CommencerGlisserCarte).
+    const int OrdreCanvasEmplacementCarte = 19;
 
     public void Configurer()
     {

@@ -161,7 +161,7 @@ public class DefiController : MonoBehaviour
     {
         EtapeDefi etapeAvecChoix = etapeActive;
         ChoixReponse c = etapeAvecChoix.choix[i];
-        dialogueManager.AjouterAuHistorique(dialogueManager.nomJoueur, c.texte);
+        dialogueManager.AjouterAuHistorique(dialogueManager.NomAffichageJoueur, NomJoueur.Appliquer(c.texte, dialogueManager.nomJoueur));
         etapeCourante = c.suivant;
 
         List<Dialogue> pensees = ConstruirePensees(etapeAvecChoix.pensees);
@@ -205,7 +205,7 @@ public class DefiController : MonoBehaviour
         attenteCarte = false;
         ReglerBoutonClasseur(true);
         if (carte != null)
-            dialogueManager.AjouterAuHistorique(dialogueManager.nomJoueur, "<i>(carte " + carte.id + ")</i>");
+            dialogueManager.AjouterAuHistorique(dialogueManager.NomAffichageJoueur, "<i>(carte " + carte.id + ")</i>");
 
         dialogueManager.Masquer();
         bool sonCarteCorrecteJoue = SoundsManager.Instance != null

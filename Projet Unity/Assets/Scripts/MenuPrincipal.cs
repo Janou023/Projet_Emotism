@@ -18,6 +18,17 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Jouer()
     {
+        // Nouvelle partie : on demande d'abord le prénom du joueur, puis on lance le jeu
+        if (ProgressManager.Instance != null && !NomJoueur.EstDefini)
+        {
+            DemandeNomJoueur.Afficher(LancerJeu);
+            return;
+        }
+        LancerJeu();
+    }
+
+    void LancerJeu()
+    {
         string sceneSauvegardee = null;
         if (ProgressManager.Instance != null && ProgressManager.Instance.Data.position != null)
         {

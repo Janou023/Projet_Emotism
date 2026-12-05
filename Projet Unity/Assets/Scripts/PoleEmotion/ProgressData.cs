@@ -34,6 +34,9 @@ public class ProgressData
 
     public SavedPosition position = new SavedPosition();
 
+    // Prénom choisi par le joueur au début du jeu (vide = pas encore choisi)
+    public string nom_joueur = "";
+
     /// <summary>
     /// Met un identifiant sous sa forme standard : minuscules, sans accents, sans espaces autour.
     /// "Colère", "colère", "COLERE" et " colere " désignent donc la même carte : "colere".
@@ -58,6 +61,7 @@ public class ProgressData
         emotions_terminees = Clean(emotions_terminees);
         defis_termines = Clean(defis_termines);
         if (position == null) position = new SavedPosition();
+        if (nom_joueur == null) nom_joueur = "";
     }
 
     static List<string> Clean(List<string> source)

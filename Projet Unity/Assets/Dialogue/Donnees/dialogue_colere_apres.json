@@ -2,7 +2,7 @@
   {
     "num": 0,
     "phrases": [
-      "Vite, tu dois prendre le tramway aller à tes cours !"
+      "Bon, je te conseille de te détendre et d'aller passer du temps avec Alice"
     ],
     "pensees": [],
     "question": {},
@@ -10,7 +10,7 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "Julia",
-    "img_perso": "julia_colere.png",
+    "img_perso": "julia_neutre.png",
     "fin": true
   }
 ]
