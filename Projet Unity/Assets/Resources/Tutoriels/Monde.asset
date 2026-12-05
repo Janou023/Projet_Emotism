@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: monde
   titre: Le monde
-  texte: "Te voici dans le Monde ! tu peux te balader librement, le d\xE9fi se trouve en bas de la carte, mais tu ne peux y acc\xE9der seulement si a d\xE9bloqu\xE9 2 cartes \xE9motions."
+  texte: "Voici le monde ! Tu peux t'y balader librement. Le d\xE9fi est en bas de la carte, mais tu ne pourras pas y acc\xE9der avant d'avoir d\xE9bloqu\xE9 les deux cartes \xE9motions n\xE9cessaires \xE0 sa compl\xE9tion."
