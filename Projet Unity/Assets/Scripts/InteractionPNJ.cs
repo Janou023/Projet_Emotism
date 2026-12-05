@@ -26,7 +26,10 @@ public class InteractionPNJ : MonoBehaviour
     {
         if (playerInRange && Input.GetKeyDown(KeyCode.E))
         {
-            FadeManager.Instance.LoadSceneWithFade(sceneName);
+            if (FadeManager.Instance != null)
+                FadeManager.Instance.LoadSceneWithFade(sceneName);
+            else
+                UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
             playerInRange = false;
         }
     }

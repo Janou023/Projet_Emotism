@@ -18,7 +18,22 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Jouer()
     {
-        if (ProgressManager.Instance != null && !ProgressManager.Instance.IsEmotionUnlocked("peur"))
+        string sceneSauvegardee = null;
+        if (ProgressManager.Instance != null && ProgressManager.Instance.Data.position != null)
+        {
+            string carte = ProgressManager.Instance.Data.position.carte;
+            bool carteValide = !string.IsNullOrWhiteSpace(carte)
+                && carte != "MenuPrincipal"
+                && carte != "MenuParametres"
+                && carte != "Dialogue"
+                && Application.CanStreamedLevelBeLoaded(carte);
+            if (carteValide) sceneSauvegardee = carte;
+        }
+
+        // L'intro ne se joue que pour une vraie nouvelle partie : pas de position sauvegardée
+        // et carte « peur » non obtenue.
+        if (ProgressManager.Instance != null && sceneSauvegardee == null
+            && !ProgressManager.Instance.IsEmotionUnlocked("peur"))
         {
             DialogueLaunchContext.Preparer(texte, sprite, false, sceneGame);
             if (FadeManager.Instance != null)
@@ -31,17 +46,7 @@ public class MenuPrincipal : MonoBehaviour
         }
         else
         {
-            string sceneAReprendre = sceneGame;
-            if (ProgressManager.Instance != null && ProgressManager.Instance.Data.position != null)
-            {
-                string sceneSauvegardee = ProgressManager.Instance.Data.position.carte;
-                bool sceneValide = !string.IsNullOrWhiteSpace(sceneSauvegardee)
-                    && sceneSauvegardee != "MenuPrincipal"
-                    && sceneSauvegardee != "MenuParametres"
-                    && sceneSauvegardee != "Dialogue"
-                    && Application.CanStreamedLevelBeLoaded(sceneSauvegardee);
-                if (sceneValide) sceneAReprendre = sceneSauvegardee;
-            }
+            string sceneAReprendre = sceneSauvegardee ?? sceneGame;
 
             if (FadeManager.Instance != null)
             {

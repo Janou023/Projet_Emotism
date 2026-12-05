@@ -46,6 +46,15 @@ public class DeplacementJoueur : MonoBehaviour
             SauvegarderProgression();
         }
 
+        // Pas de déplacement (ni d'animation, ni de bruit de pas) pendant la pause ou un dialogue
+        if (PauseMenu.EstEnPause || DialogueManager.IsActive)
+        {
+            movement = Vector2.zero;
+            animator.SetFloat("Speed", 0f);
+            prochainPas = 0f;
+            return;
+        }
+
         movement.x = Input.GetAxisRaw("Horizontal");
         movement.y = Input.GetAxisRaw("Vertical");
 
@@ -111,19 +120,31 @@ public class DeplacementJoueur : MonoBehaviour
 
     void OnApplicationQuit()
     {
+        quitting = true;
         SauvegarderPosition();
     }
 
     void OnDestroy()
     {
-        if (Application.isPlaying) SauvegarderPosition();
+        // Pas de sauvegarde quand on quitte l'application : OnApplicationQuit s'en est déjà chargé
+        if (Application.isPlaying && !quitting) SauvegarderPosition();
     }
+
+    bool quitting;
 
     void SauvegarderPosition()
     {
         if (ProgressManager.Instance == null) return;
         Vector3 position = transform.position;
         string sceneJoueur = gameObject.scene.name;
+
+        // Rien n'a changé depuis la dernière sauvegarde : on évite une écriture disque inutile
+        SavedPosition derniere = ProgressManager.Instance.Data.position;
+        if (derniere != null && derniere.carte == sceneJoueur
+            && Mathf.Approximately(derniere.x, position.x)
+            && Mathf.Approximately(derniere.y, position.y))
+            return;
+
         ProgressManager.Instance.SavePosition(sceneJoueur, position.x, position.y);
         PlayerPrefs.SetString(CleSceneSauvegardee, sceneJoueur);
         PlayerPrefs.Save();

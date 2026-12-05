@@ -254,6 +254,9 @@ public class PauseMenu : MonoBehaviour
             position = positionRetourMonde;
         LoadDefi.DefinirPositionRetour(sceneMonde, position);
         if (etat != Etat.Ferme) Continuer();
+        // LoadScene s'exécute avant la fin de l'image de grâce : on lève la pause tout de suite,
+        // sinon les dialogues et déclencheurs de la nouvelle scène seraient ignorés au démarrage.
+        TerminerPauseImmediatement();
         // La sortie depuis un pôle/défi doit toujours charger le monde explicitement.
         // Le FadeManager peut encore être occupé par une transition précédente et
         // ignorer la demande, ce qui laisse croire que la scène actuelle redémarre.
@@ -392,12 +395,23 @@ public class PauseMenu : MonoBehaviour
         if (ProgressManager.Instance != null) ProgressManager.Instance.Save();
 
         if (etat != Etat.Ferme) Continuer();
+        TerminerPauseImmediatement();
         if (FadeManager.Instance != null)
             FadeManager.Instance.LoadSceneWithFade(sceneMenuPrincipal);
         else if (Application.CanStreamedLevelBeLoaded(sceneMenuPrincipal))
             SceneManager.LoadScene(sceneMenuPrincipal);
         else
-            Debug.LogError("PauseMenu : scÃ¨ne du menu principal absente des scÃ¨nes de build : " + sceneMenuPrincipal);
+            Debug.LogError("PauseMenu : scène du menu principal absente des scènes de build : " + sceneMenuPrincipal);
+    }
+
+    void TerminerPauseImmediatement()
+    {
+        if (relachement != null)
+        {
+            StopCoroutine(relachement);
+            relachement = null;
+        }
+        EstEnPause = false;
     }
 
     // ---------------------------------------------------------------- interne
