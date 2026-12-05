@@ -105,6 +105,16 @@ public class ProgressManager : MonoBehaviour
         Save();
     }
 
+    // ---------- PRÉNOM DU JOUEUR ----------
+
+    /// <summary>Enregistre le prénom du joueur (affiché dans tous les dialogues).</summary>
+    public void SetPlayerName(string nom)
+    {
+        Data.nom_joueur = nom ?? "";
+        Save();
+        OnProgressChanged?.Invoke();
+    }
+
     // ---------- NOUVELLE PARTIE ----------
 
     /// <summary>Efface la progression (pas les réglages d'accessibilité).</summary>
