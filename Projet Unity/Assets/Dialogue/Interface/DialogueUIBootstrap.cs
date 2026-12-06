@@ -213,9 +213,7 @@ public class DialogueUIBootstrap : MonoBehaviour
             return;
         }
 
-        if (FadeManager.Instance != null)
-            FadeManager.Instance.LoadSceneWithFade(sceneRetour);
-        else
+        if (FadeManager.Instance == null || !FadeManager.Instance.LoadSceneWithFade(sceneRetour))
             SceneManager.LoadScene(sceneRetour);
     }
 
