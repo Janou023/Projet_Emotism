@@ -215,8 +215,7 @@ MonoBehaviour:
   idEmotion: colere
   objetsAFaire: []
   objetsTermine: []
-  composantsADesactiverSiTermine:
-  - {fileID: 7284043750986115003}
+  composantsADesactiverSiTermine: []
 --- !u!1001 &983401578
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -34,6 +34,7 @@ public class CreditsScreenController : MonoBehaviour
     Button boutonPasser;
     GameObject actionsFinales;
     Coroutine defilementEnCours;
+    RenderTexture textureFond;
 
     void Start()
     {
@@ -54,6 +55,8 @@ public class CreditsScreenController : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
         gameObject.AddComponent<GraphicRaycaster>();
         AssurerEventSystem();
+
+        CreerImageFondVideo();
 
         Image fond = CreerImage("Fond", transform);
         Etirer(fond.rectTransform, Vector2.zero, Vector2.zero);
@@ -130,26 +133,55 @@ public class CreditsScreenController : MonoBehaviour
         defilement.verticalNormalizedPosition = 1f;
     }
 
+    // Fond vidéo affiché via une RenderTexture + RawImage (dans le canvas) : plus fiable que
+    // le mode "Camera Near Plane", qui reste noir sur certains PC.
     void CreerFondAnime()
     {
-        if (fondMenuPrincipal == null) return;
+        if (fondMenuPrincipal == null)
+        {
+            Debug.LogWarning("CreditsScreenController : aucune vidéo de fond assignée.");
+            return;
+        }
 
         GameObject objetCamera = new GameObject("CameraFondCredits");
         Camera cameraFond = objetCamera.AddComponent<Camera>();
         cameraFond.clearFlags = CameraClearFlags.SolidColor;
         cameraFond.backgroundColor = Color.black;
-        cameraFond.orthographic = true;
-        cameraFond.orthographicSize = 5f;
+        cameraFond.cullingMask = 0;
         cameraFond.depth = -1f;
-        objetCamera.transform.position = new Vector3(0f, 0f, -10f);
+
+        int largeur = Mathf.Max(16, (int)fondMenuPrincipal.width);
+        int hauteur = Mathf.Max(16, (int)fondMenuPrincipal.height);
+        textureFond = new RenderTexture(largeur, hauteur, 0);
 
         VideoPlayer video = objetCamera.AddComponent<VideoPlayer>();
+        video.playOnAwake = false;
         video.clip = fondMenuPrincipal;
-        video.renderMode = VideoRenderMode.CameraNearPlane;
-        video.targetCamera = cameraFond;
-        video.aspectRatio = VideoAspectRatio.FitOutside;
+        video.renderMode = VideoRenderMode.RenderTexture;
+        video.targetTexture = textureFond;
+        video.audioOutputMode = VideoAudioOutputMode.None;
+        video.skipOnDrop = true;
         video.isLooping = true;
-        video.playOnAwake = true;
+        video.errorReceived += (source, message) =>
+            Debug.LogError("CreditsScreenController : vidéo de fond illisible : " + message);
+        video.prepareCompleted += source => source.Play();
+        video.Prepare();
+    }
+
+    void CreerImageFondVideo()
+    {
+        if (textureFond == null) return;
+        GameObject objet = new GameObject("FondVideo", typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(RawImage));
+        objet.transform.SetParent(transform, false);
+        Etirer(objet.GetComponent<RectTransform>(), Vector2.zero, Vector2.zero);
+        RawImage image = objet.GetComponent<RawImage>();
+        image.texture = textureFond;
+        image.raycastTarget = false;
+        // Remplit l'écran sans déformer (équivalent de FitOutside).
+        AspectRatioFitter ajusteur = objet.AddComponent<AspectRatioFitter>();
+        ajusteur.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        ajusteur.aspectRatio = (float)textureFond.width / textureFond.height;
     }
 
     string ConstruireTexteCredits()
@@ -185,6 +217,11 @@ public class CreditsScreenController : MonoBehaviour
     {
         if (boutonPasser != null) boutonPasser.gameObject.SetActive(false);
         if (actionsFinales != null) actionsFinales.SetActive(true);
+    }
+
+    void OnDestroy()
+    {
+        if (textureFond != null) textureFond.Release();
     }
 
     void RetourMenuPrincipal()

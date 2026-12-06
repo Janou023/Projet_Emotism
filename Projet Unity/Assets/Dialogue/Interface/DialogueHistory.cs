@@ -18,7 +18,11 @@ public class DialogueHistory : MonoBehaviour
 
     void Start()
     {
-        if (historyPanel != null) historyPanel.SetActive(false);
+        if (historyPanel != null)
+        {
+            historyPanel.SetActive(false);
+            MettreHistoriqueAuPremierPlan();
+        }
     }
 
     void Update()
@@ -38,9 +42,12 @@ public class DialogueHistory : MonoBehaviour
         MettreHistoriqueAuPremierPlan();
         bool ouvrir = !historyPanel.activeSelf;
         historyPanel.SetActive(ouvrir);
+        if (ouvrir) MettreHistoriqueAuPremierPlan();
         CarteReponseUI interfaceCarte = FindAnyObjectByType<CarteReponseUI>();
         if (interfaceCarte != null)
             interfaceCarte.DefinirHistoriqueOuvert(ouvrir);
+        UIClasseur classeur = FindAnyObjectByType<UIClasseur>();
+        if (classeur != null) classeur.CederLaPlaceALHistorique(ouvrir);
         if (!ouvrir) return;
 
         historyPanel.transform.SetAsLastSibling();

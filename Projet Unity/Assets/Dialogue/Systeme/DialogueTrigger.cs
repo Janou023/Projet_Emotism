@@ -39,8 +39,11 @@ public class DialogueTrigger : MonoBehaviour
 
     private bool done;
     private bool lancementEnCours;
+    private bool arriveeVerifiee;
     static readonly HashSet<string> completedTriggers = new HashSet<string>();
     static readonly HashSet<string> ignorerProchaineEntree = new HashSet<string>();
+    // Déclencheurs ignorés dont on a déjà revu le joueur dans la zone (il doit en sortir pour les réarmer).
+    static readonly HashSet<string> joueurVuDansZone = new HashSet<string>();
 
     void Start()
     {
@@ -57,21 +60,67 @@ public class DialogueTrigger : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player")) return;
+        Debug.Log("[DialogueTrigger] Entrée sur " + name + " | ignoré=" + ignorerProchaineEntree.Contains(CleDeclencheur())
+            + " | émotion débloquée=" + EmotionDejaDebloquee() + " | auto=" + startAutomatically, this);
         // Le joueur revient parfois exactement sur le déclencheur après le dialogue.
         // Ignore seulement cette collision de retour pour éviter de relancer en boucle.
-        if (ignorerProchaineEntree.Remove(CleDeclencheur())) return;
+        if (ignorerProchaineEntree.Contains(CleDeclencheur())) return;   // levé quand le joueur sort de la zone
         if (hint != null && !startAutomatically && !DialogueDejaTermine()) hint.SetActive(true);
-        if (startAutomatically) Launch();
+        // Le lancement automatique est fait par Update (VerifierJoueurDansZone), une fois la
+        // progression chargée : à l'arrivée dans la scène, l'événement peut précéder son chargement.
     }
 
     void OnTriggerExit2D(Collider2D other)
     {
         if (!other.CompareTag("Player")) return;
+        if (joueurVuDansZone.Contains(CleDeclencheur()))
+        {
+            ignorerProchaineEntree.Remove(CleDeclencheur());
+            joueurVuDansZone.Remove(CleDeclencheur());
+        }
         if (hint != null) hint.SetActive(false);
+    }
+
+    // Le joueur peut être replacé directement dans la zone (retour d'un pôle) : l'événement
+    // d'entrée est alors manqué, et OnTriggerStay n'arrive pas si son corps est endormi.
+    // On vérifie donc la position à chaque image pour les déclencheurs automatiques.
+    void VerifierJoueurDansZone()
+    {
+        if (!startAutomatically || lancementEnCours || joueur == null) return;
+        if (ignorerSiEmotionDebloquee && ProgressManager.Instance == null) return;   // progression pas encore chargée
+        Collider2D zone = GetComponent<Collider2D>();
+        if (zone == null || !zone.enabled) return;
+        string cle = CleDeclencheur();
+        bool dedans = zone.OverlapPoint(joueur.position);
+        if (!arriveeVerifiee)
+        {
+            // Joueur déjà dans la zone à l'arrivée dans la scène (retour d'un pôle ou d'un dialogue) :
+            // le dialogue ne se lance pas tout de suite, il faut sortir de la zone puis y rentrer.
+            arriveeVerifiee = true;
+            if (dedans)
+            {
+                ignorerProchaineEntree.Add(cle);
+                joueurVuDansZone.Add(cle);
+            }
+        }
+        if (ignorerProchaineEntree.Contains(cle))
+        {
+            // Au retour d'un dialogue, le joueur apparaît d'abord hors de la zone puis est replacé
+            // dedans : on ne réarme qu'après l'avoir vu dedans puis dehors (ou après 2 s sans retour).
+            if (dedans) joueurVuDansZone.Add(cle);
+            else if (joueurVuDansZone.Contains(cle) || Time.timeSinceLevelLoad > 2f)
+            {
+                ignorerProchaineEntree.Remove(cle);
+                joueurVuDansZone.Remove(cle);
+            }
+            return;
+        }
+        if (dedans) Launch();
     }
 
     void Update()
     {
+        VerifierJoueurDansZone();
         bool joueurAssezProche = joueur != null &&
             Vector2.SqrMagnitude(transform.position - joueur.position) <= distanceInteraction * distanceInteraction;
         bool toucheInteraction = false;
@@ -126,11 +175,11 @@ public class DialogueTrigger : MonoBehaviour
 
     void Launch()
     {
-        if (PauseMenu.EstEnPause) return;   // pas de dialogue lancé pendant la pause
-        if (lancementEnCours) return;
+        if (PauseMenu.EstEnPause) { Debug.Log("[DialogueTrigger] " + name + " : bloqué (pause)", this); return; }
+        if (lancementEnCours) { Debug.Log("[DialogueTrigger] " + name + " : bloqué (lancement en cours)", this); return; }
         // Un DialogueManager détruit lors d'un changement de scène ne doit pas
         // laisser son ancien état statique bloquer les interactions suivantes.
-        if (DialogueManager.IsActive && DialogueManager.Instance != null) return;
+        if (DialogueManager.IsActive && DialogueManager.Instance != null) { Debug.Log("[DialogueTrigger] " + name + " : bloqué (dialogue actif)", this); return; }
         if (EmotionDejaDebloquee() && !string.IsNullOrWhiteSpace(sceneApresEmotionDebloquee))
         {
             // Si un déclencheur configuré avec une scène d'entrée possède aussi un
@@ -159,10 +208,7 @@ public class DialogueTrigger : MonoBehaviour
                 done = true;
                 lancementEnCours = true;
                 if (hint != null) hint.SetActive(false);
-                if (FadeManager.Instance != null)
-                    FadeManager.Instance.LoadSceneWithFade(sceneDialogue);
-                else
-                    SceneManager.LoadScene(sceneDialogue);
+                ChargerScene(sceneDialogue);
                 return;
             }
 
@@ -176,10 +222,7 @@ public class DialogueTrigger : MonoBehaviour
                 PauseMenu.Instance.ConfigurerPositionRetourDialogue(sceneApresEmotionDebloquee, "Monde");
             done = true;
             if (hint != null) hint.SetActive(false);
-            if (FadeManager.Instance != null)
-                FadeManager.Instance.LoadSceneWithFade(sceneApresEmotionDebloquee);
-            else
-                SceneManager.LoadScene(sceneApresEmotionDebloquee);
+            ChargerScene(sceneApresEmotionDebloquee);
             return;
         }
         if (DialogueDejaTermine())
@@ -237,10 +280,7 @@ public class DialogueTrigger : MonoBehaviour
             lancementEnCours = true;
             if (onlyOnce) completedTriggers.Add(triggerKey);
             if (hint != null) hint.SetActive(false);
-            if (FadeManager.Instance != null)
-                FadeManager.Instance.LoadSceneWithFade(sceneDialogue);
-            else
-                SceneManager.LoadScene(sceneDialogue);
+            ChargerScene(sceneDialogue);
             return;
         }
 
@@ -257,6 +297,14 @@ public class DialogueTrigger : MonoBehaviour
 
         TextAsset json = jsonDialogue != null ? jsonDialogue : defi.dialoguesJson;
         defi.Lancer(json, 0);
+    }
+
+    // Si la transition en fondu est refusée (déjà en cours), on charge directement la scène
+    // pour ne pas rester bloqué avec « lancement en cours ».
+    void ChargerScene(string scene)
+    {
+        if (FadeManager.Instance != null && FadeManager.Instance.LoadSceneWithFade(scene)) return;
+        SceneManager.LoadScene(scene);
     }
 
     bool DialogueDejaTermine()

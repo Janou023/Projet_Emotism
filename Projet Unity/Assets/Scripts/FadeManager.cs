@@ -8,6 +8,7 @@ public class FadeManager : MonoBehaviour
     public float fadeDuration = 0.5f;
     public static FadeManager Instance;
     private bool transitionEnCours;
+    private float debutTransition;
 
     void Awake()
     {
@@ -27,17 +28,33 @@ public class FadeManager : MonoBehaviour
         StartCoroutine(FadeIn());
     }
 
-    public void LoadSceneWithFade(string sceneName)
+    /// <summary>Renvoie false si la transition a été refusée (déjà en cours, scène absente...).</summary>
+    public bool LoadSceneWithFade(string sceneName)
     {
-        if (transitionEnCours || string.IsNullOrWhiteSpace(sceneName)) return;
+        if (string.IsNullOrWhiteSpace(sceneName)) return false;
+        if (transitionEnCours)
+        {
+            // Une transition normale dure moins de quelques secondes : au-delà, elle est considérée
+            // comme bloquée (coroutine interrompue) et on repart sur une transition propre.
+            if (Time.unscaledTime - debutTransition < 6f)
+            {
+                Debug.LogWarning("FadeManager : transition déjà en cours, " + sceneName + " refusée.");
+                return false;
+            }
+            Debug.LogWarning("FadeManager : transition bloquée détectée, réinitialisation.");
+            StopAllCoroutines();
+            transitionEnCours = false;
+        }
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
             Debug.LogError("FadeManager : scène absente des scènes de build : " + sceneName);
-            return;
+            return false;
         }
 
         transitionEnCours = true;
+        debutTransition = Time.unscaledTime;
         StartCoroutine(LoadSceneCoroutine(sceneName));
+        return true;
     }
 
     private IEnumerator LoadSceneCoroutine(string sceneName)

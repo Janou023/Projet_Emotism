@@ -169,8 +169,27 @@ public class UIClasseur : MonoBehaviour
         Ouvrir(true, surCarteChoisie, !selectionCompacte);
     }
 
+    // Appelé par l'historique : le carnet de consultation se ferme, le carnet de sélection
+    // (question en cours) est seulement masqué le temps de lire l'historique.
+    public void CederLaPlaceALHistorique(bool historiqueOuvert)
+    {
+        if (canvasCarnet == null) canvasCarnet = GetComponent<Canvas>();
+        if (historiqueOuvert && EstOuvert && !modeSelection) Fermer(false);
+        if (canvasCarnet != null) canvasCarnet.enabled = !historiqueOuvert;
+        if (binderPanel != null)
+        {
+            CanvasGroup groupe = binderPanel.GetComponent<CanvasGroup>();
+            if (groupe == null) groupe = binderPanel.AddComponent<CanvasGroup>();
+            groupe.alpha = historiqueOuvert ? 0f : 1f;
+            groupe.blocksRaycasts = !historiqueOuvert;
+            groupe.interactable = !historiqueOuvert;
+        }
+    }
+
     void Ouvrir(bool modeSelection, System.Action<CarteEmotion> onChoisie, bool compacte)
     {
+        DialogueHistory historique = FindAnyObjectByType<DialogueHistory>();
+        if (historique != null && historique.IsOpen) historique.Toggle();
         // Une demande d'ouverture en consultation pendant un placement agrandit le
         // carnet déjà ouvert sans perdre son callback ni son mode glisser-déposer.
         if (this.modeSelection && binderPanel != null && binderPanel.activeSelf && !modeSelection)
@@ -372,6 +391,8 @@ public class UIClasseur : MonoBehaviour
 
             Button btn = slotImages[i].GetComponent<Button>();
             CardHoverEffect hoverEffect = slotImages[i].GetComponent<CardHoverEffect>();
+            if (hoverEffect == null)
+                hoverEffect = slotImages[i].gameObject.AddComponent<CardHoverEffect>();
 
             CarteEmotionDragHandler dragHandler =
                 slotImages[i].GetComponent<CarteEmotionDragHandler>();

@@ -29,6 +29,7 @@ public class CarteReponseUI : MonoBehaviour
     string solutionDisponible;
     RectTransform panneauConfirmationRect;
     RectTransform texteConfirmationRect;
+    float interligneInitial;
     Vector2 positionPanneauInitiale;
     Vector2 taillePanneauInitiale;
     Vector2 positionTexteInitiale;
@@ -77,6 +78,7 @@ public class CarteReponseUI : MonoBehaviour
                 positionTexteInitiale = texteConfirmationRect.anchoredPosition;
                 tailleTexteInitiale = texteConfirmationRect.sizeDelta;
                 taillePoliceInitiale = texteConfirmation.fontSize;
+                interligneInitial = texteConfirmation.lineSpacing;
                 texteConfirmation.textWrappingMode = TextWrappingModes.Normal;
             }
         }
@@ -485,7 +487,7 @@ public class CarteReponseUI : MonoBehaviour
             panneauConfirmationRect.sizeDelta = taillePanneauInitiale;
             texteConfirmationRect.anchoredPosition = positionTexteInitiale;
             texteConfirmationRect.sizeDelta = tailleTexteInitiale;
-            texteConfirmation.fontSize = taillePoliceInitiale;
+            AppliquerReglagesAccessibilite();
             return;
         }
 
@@ -498,7 +500,7 @@ public class CarteReponseUI : MonoBehaviour
         float hauteurTexteMax = Mathf.Max(80f, hauteurCanvas - 180f);
 
         texteConfirmation.textWrappingMode = TextWrappingModes.Normal;
-        texteConfirmation.fontSize = taillePoliceInitiale;
+        AppliquerReglagesAccessibilite();
         Vector2 taillePreferee = texteConfirmation.GetPreferredValues(
             texteConfirmation.text, largeurTexte, Mathf.Infinity);
         while (taillePreferee.y > hauteurTexteMax && texteConfirmation.fontSize > 12f)
@@ -522,6 +524,20 @@ public class CarteReponseUI : MonoBehaviour
             0f, hauteurPanel * 0.5f - margeHaute - hauteurTexte * 0.5f);
     }
 
+    // Applique la taille de texte et l'interligne choisis dans les réglages d'accessibilité.
+    void AppliquerReglagesAccessibilite()
+    {
+        float echelle = 1f;
+        float interligne = 0f;
+        if (SettingsManager.Instance != null)
+        {
+            echelle = AccessibleText.ScaleFor(SettingsManager.Instance.Data.textSizeLevel);
+            interligne = SettingsManager.Instance.Data.lineSpacing * 8f;
+        }
+        texteConfirmation.fontSize = taillePoliceInitiale * echelle;
+        texteConfirmation.lineSpacing = interligneInitial + interligne;
+    }
+
     float PositionBoutonsY()
     {
         return -texteConfirmationRect.rect.height * 0.5f - 24f - 20f;
@@ -543,7 +559,6 @@ public class CarteReponseUI : MonoBehaviour
             : solutionDisponible;
         if (texteConfirmation != null) texteConfirmation.text = texte;
         ConfigurerBoutonsConfirmation(EtatConfirmation.Solution);
-        Invoke(nameof(ContinuerApresSolution), Mathf.Max(3f, texte.Length / 15f));
     }
 
     void Recommencer()
