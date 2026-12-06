@@ -147,10 +147,10 @@
   },
   {
     "num": 10,
-    "phrases": [],
-    "pensees": [
+    "phrases": [
       "Allez-vous-en !"
     ],
+    "pensees": [],
     "question": {},
     "indice": "",
     "carte_obtenue": "",
@@ -178,7 +178,7 @@
     "fin": false
   },
   {
-    "num": 11,
+    "num": 12,
     "phrases": [],
     "pensees": [
       "(Pensée) Ce monsieur est super énervant, je m'en vais. Je n'ai pas envie de me laisser déborder par la colère..."
