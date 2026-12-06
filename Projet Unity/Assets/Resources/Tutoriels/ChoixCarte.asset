@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: choix_carte
   titre: Choisir une carte
-  texte: "Choisis maintenant la carte \xE9motions qui correspond \xE0 celle qui est ressentie "
+  texte: "Choisis maintenant la carte \xE9motion qui correspond \xE0 celle qui est ressentie par le personnage. "

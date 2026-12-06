@@ -44,15 +44,15 @@
   {
     "num": 3,
     "phrases": [
-      "Je ne sais pas où il est."
+      "Attendez, il faut que je le retrouve dans mes poches."
     ],
     "pensees": [
-      " (Pensée :) Mince j'ai perdu mon ticket. Si je ne le présente pas, c'est maman qui va devoir payer, elle ne va pas être contente."
+      "(Pensée) Mince, je ne retrouve pas mon ticket. Si j'ai une amende, c'est maman qui va devoir payer, elle ne va pas être contente."
     ],
     "question": {
-      "question": "Quelle émotion peux-tu ressentir dans cette situation ? Glisse la carte émotion correspondante dans la bulle."
+      "question": "Quelle émotion peux-tu ressentir dans cette situation ? Glisse la carte émotion correspondante dans l'emplacement."
     },
-    "indice": "Hmmm pas vraiment, il y a une émotion qui devrait mieux correspondre... Réfléchis encore !",
+    "indice": "Tu es sous pression pour retrouver ton ticket, la situation est stressante.",
     "carte_obtenue": "",
     "cartes": [
       "peur"
@@ -78,7 +78,7 @@
   {
     "num": 5,
     "phrases": [
-      "Pardon, je cherche... Ah c'est bon je l'ai trouvé, tenez."
+      "Pardon, je cherche... Ah c'est bon, je l'ai trouvé ! Tenez."
     ],
     "pensees": [],
     "question": {},
@@ -86,14 +86,13 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "joueur",
-    "img_perso": "controleur_soule.png",
+    "img_perso": "",
     "fin": false
   },
   {
     "num": 6,
     "phrases": [
-      "Mouais... ok c'est vérifié. Mais tu as mis trop de temps à me le donner.",
-      "Tu n'as plus le droit de prendre ce tram, va voir ailleurs."
+      "Mouais... non, le ticket n'est pas bon."
     ],
     "pensees": [],
     "question": {},
@@ -107,7 +106,7 @@
   {
     "num": 7,
     "phrases": [
-      "Quoi ? Mais j'ai mon ticket, c'est injuste..."
+      "Vous vous trompez, il est valide !"
     ],
     "pensees": [],
     "question": {},
@@ -115,23 +114,19 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "joueur",
-    "img_perso": "controleur.png",
+    "img_perso": "",
     "fin": false
   },
   {
     "num": 8,
     "phrases": [
-      "J'ai décidé, va-t'en."
+      "Je sais ce que je dis. Vous ne pourrez pas prendre ce tram."
     ],
     "pensees": [],
-    "question": {
-      "question": "Quelle émotion peux-tu ressentir dans cette situation ? Glisse la carte émotion correspondante dans la bulle."
-    },
-    "indice": "Hmmm pas vraiment, il y a une émotion qui devrait mieux correspondre... Réfléchis encore !",
+    "question": {},
+    "indice": "",
     "carte_obtenue": "",
-    "cartes": [
-      "colere"
-    ],
+    "cartes": [],
     "personnage": "Controleur",
     "img_perso": "controleur_soule.png",
     "fin": false
@@ -140,7 +135,53 @@
     "num": 9,
     "phrases": [],
     "pensees": [
-      " (Pensée :) Ce monsieur est super énervant, je m'en vais. Je n'ai pas envie de me laisser déborder par la colère..."
+      "(Pensée) Pardon ?? Je prends toujours soin de composter mon ticket, je sais qu'il est valide."
+    ],
+    "question": {},
+    "indice": "",
+    "carte_obtenue": "",
+    "cartes": [],
+    "personnage": "joueur",
+    "img_perso": "",
+    "fin": false
+  },
+  {
+    "num": 10,
+    "phrases": [],
+    "pensees": [
+      "Allez-vous-en !"
+    ],
+    "question": {},
+    "indice": "",
+    "carte_obtenue": "",
+    "cartes": [],
+    "personnage": "Controleur",
+    "img_perso": "controleur_soule.png",
+    "fin": false
+  },
+  {
+    "num": 11,
+    "phrases": [],
+    "pensees": [
+      "(Pensée) Il est sérieux ? À cause de lui, je ne vais pas pouvoir aider ma sœur, c’est injuste."
+    ],
+    "question": {
+      "question": "Quelle émotion peux-tu ressentir dans cette situation ? Glisse la carte émotion correspondante dans l'emplacement."
+    },
+    "indice": "Le contrôleur vient de te refuser l'entrée du tram juste parce qu'il l'a décidé. C'est très énervant !",
+    "carte_obtenue": "",
+    "cartes": [
+      "colere"
+    ],
+    "personnage": "joueur",
+    "img_perso": "",
+    "fin": false
+  },
+  {
+    "num": 11,
+    "phrases": [],
+    "pensees": [
+      "(Pensée) Ce monsieur est super énervant, je m'en vais. Je n'ai pas envie de me laisser déborder par la colère..."
     ],
     "question": {},
     "indice": "",

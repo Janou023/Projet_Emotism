@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: INTRODUCTION_JEU
   titre: Bienvenue !
-  texte: "Vous voici dans Emotism ! Le but de ce jeu et de d\xE9fier vos capacit\xE9 \xE0 comprendre les \xE9motions des autres, et les v\xF4tres. Pour \xE7a, vous pourrez obtenir des cartes \xE9motions \xE0 r\xE9utiliser dans des D\xE9fis ! "
+  texte: "Bienvenue dans Emotism ! Le but de ce jeu est de challenger tes capacit\xE9s \xE0 comprendre tes \xE9motions et celles des autres. Pour cela, tu pourras obtenir des cartes \xE9motions, que tu devras r\xE9utiliser dans des d\xE9fis."
