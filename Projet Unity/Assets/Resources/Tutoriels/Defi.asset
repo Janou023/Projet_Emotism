@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: defi
   titre: "D\xE9fi du tram"
-  texte: "Voici le d\xE9fi, tu vas devoir comprendre les \xE9motions en jeu et placer les bonnes cartes au bons moments !"
+  texte: "Voici le d\xE9fi, tu vas devoir comprendre les \xE9motions en jeu et placer les bonnes cartes aux bons moments !"

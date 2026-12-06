@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: pole_emotion
   titre: "P\xF4le \xC9motion"
-  texte: "Bienvenue dans ce P\xF4le \xC9motion. C'est ici que tu vas d\xE9bloquer des Cartes Emotions \xE0 utiliser dans ton futur d\xE9fi ! "
+  texte: "Tu es maintenant dans un p\xF4le \xE9motion. C'est ici que tu peux d\xE9bloquer une carte \xE9motion, \xE0 utiliser dans le d\xE9fi qui t'attend !"

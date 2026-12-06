@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Carnet
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: carnet
-  titre: "Carnet des \u00c9motions"
-  texte: "Ce carnet affiche les cartes que tu as d\u00e9bloqu\u00e9es. Clique sur une carte pour voir son information."
+  titre: "Carnet des \xC9motions"
+  texte: "Ce carnet affiche les cartes que tu as d\xE9bloqu\xE9es. Clique sur une carte pour voir une description de l'\xE9motion qu'elle repr\xE9sente."
