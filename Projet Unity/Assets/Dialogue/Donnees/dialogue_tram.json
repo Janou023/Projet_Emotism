@@ -46,6 +46,18 @@
     "phrases": [
       "Attendez, il faut que je le retrouve dans mes poches."
     ],
+    "pensees": [],
+    "question": {},
+    "indice": "",
+    "carte_obtenue": "",
+    "cartes": [],
+    "personnage": "joueur",
+    "img_perso": "pp_stressee.png",
+    "fin": false
+  },
+  {
+    "num": 4,
+    "phrases": [],
     "pensees": [
       "(Pensée) Mince, je ne retrouve pas mon ticket. Si j'ai une amende, c'est maman qui va devoir payer, elle ne va pas être contente."
     ],
@@ -62,7 +74,7 @@
     "fin": false
   },
   {
-    "num": 4,
+    "num": 5,
     "phrases": [
       "Bon, dépêche-toi."
     ],
@@ -76,7 +88,7 @@
     "fin": false
   },
   {
-    "num": 5,
+    "num": 6,
     "phrases": [
       "Pardon, je cherche... Ah c'est bon, je l'ai trouvé ! Tenez."
     ],
@@ -90,7 +102,7 @@
     "fin": false
   },
   {
-    "num": 6,
+    "num": 7,
     "phrases": [
       "Mouais... non, le ticket n'est pas bon."
     ],
@@ -104,7 +116,7 @@
     "fin": false
   },
   {
-    "num": 7,
+    "num": 8,
     "phrases": [
       "Vous vous trompez, il est valide !"
     ],
@@ -118,7 +130,7 @@
     "fin": false
   },
   {
-    "num": 8,
+    "num": 9,
     "phrases": [
       "Je sais ce que je dis. Vous ne pourrez pas prendre ce tram."
     ],
@@ -132,7 +144,7 @@
     "fin": false
   },
   {
-    "num": 9,
+    "num": 10,
     "phrases": [],
     "pensees": [
       "(Pensée) Pardon ?? Je prends toujours soin de composter mon ticket, je sais qu'il est valide."
@@ -146,7 +158,7 @@
     "fin": false
   },
   {
-    "num": 10,
+    "num": 11,
     "phrases": [
       "Allez-vous-en !"
     ],
@@ -160,7 +172,7 @@
     "fin": false
   },
   {
-    "num": 11,
+    "num": 12,
     "phrases": [],
     "pensees": [
       "(Pensée) Il est sérieux ? À cause de lui, je ne vais pas pouvoir aider ma sœur, c’est injuste."
@@ -178,7 +190,7 @@
     "fin": false
   },
   {
-    "num": 12,
+    "num": 13,
     "phrases": [],
     "pensees": [
       "(Pensée) Ce monsieur est super énervant, je m'en vais. Je n'ai pas envie de me laisser déborder par la colère..."
