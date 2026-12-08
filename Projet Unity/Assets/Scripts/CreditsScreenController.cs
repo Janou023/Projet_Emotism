@@ -226,8 +226,10 @@ public class CreditsScreenController : MonoBehaviour
 
     void RetourMenuPrincipal()
     {
-        if (ProgressManager.Instance != null) ProgressManager.Instance.Save();
-        if (SettingsManager.Instance != null) SettingsManager.Instance.Save();
+        if (ProgressManager.Instance != null)
+            ProgressManager.Instance.SavePosition("Monde", 6f, -22f);
+        if (SettingsManager.Instance != null) 
+            SettingsManager.Instance.Save();
         SceneManager.LoadScene(sceneMenuPrincipal);
     }
 
