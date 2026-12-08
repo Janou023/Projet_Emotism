@@ -8,6 +8,8 @@ public class MenuPrincipal : MonoBehaviour
 {
     public string sceneGame;
     public string sceneDialogue;
+    public string sceneDefiFinal = "Defi_Tram";
+    public string idDefiFinal = "tram";
     public TextAsset texte;
     public Sprite sprite;
     public string sceneParametres;
@@ -39,6 +41,13 @@ public class MenuPrincipal : MonoBehaviour
                 && carte != "Dialogue"
                 && Application.CanStreamedLevelBeLoaded(carte);
             if (carteValide) sceneSauvegardee = carte;
+        }
+
+        if (sceneSauvegardee == sceneDefiFinal
+            && ProgressManager.Instance != null
+            && ProgressManager.Instance.IsChallengeCompleted(idDefiFinal))
+        {
+            sceneSauvegardee = null;
         }
 
         // L'intro ne se joue que pour une vraie nouvelle partie : pas de position sauvegardée

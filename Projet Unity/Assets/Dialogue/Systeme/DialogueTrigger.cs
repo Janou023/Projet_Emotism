@@ -200,9 +200,12 @@ public class DialogueTrigger : MonoBehaviour
                     GameObject joueurObjet = GameObject.FindGameObjectWithTag("Player");
                     if (joueurObjet != null) joueur = joueurObjet.transform;
                 }
-                if (joueur != null)
+                if(definirPositionJoueurAuRetour)
+                    LoadDefi.DefinirPositionRetour(sceneRetour, positionJoueurAuRetour);
+                else if (joueur != null)
                     LoadDefi.DefinirPositionRetour(sceneRetour, joueur.position);
-                ignorerProchaineEntree.Add(CleDeclencheur());
+                if (!definirPositionJoueurAuRetour)
+                    ignorerProchaineEntree.Add(CleDeclencheur());
                 DialogueLaunchContext.Preparer(jsonDialogueApresEmotion, fondDialogue, estUnDefi,
                     sceneRetour, afficherEcranReussiteSimple, idDefi);
                 done = true;
@@ -265,13 +268,12 @@ public class DialogueTrigger : MonoBehaviour
                     positionRetourConfiguree = PauseMenu.Instance.ConfigurerPositionRetourDialogue(
                         gameObject.scene.name, sceneRetour);
             }
-            if (utiliserDialogueApresEmotion && joueur != null)
-                LoadDefi.DefinirPositionRetour(sceneRetour, joueur.position);
-            else if (!positionRetourConfiguree && definirPositionJoueurAuRetour)
+            if (definirPositionJoueurAuRetour)
                 LoadDefi.DefinirPositionRetour(sceneRetour, positionJoueurAuRetour);
             else if (!positionRetourConfiguree && sceneRetour == gameObject.scene.name && joueur != null)
                 LoadDefi.DefinirPositionRetour(sceneRetour, joueur.position);
             if (startAutomatically && utiliserDialogueApresEmotion
+                && !definirPositionJoueurAuRetour
                 && string.Equals(sceneRetour, gameObject.scene.name, System.StringComparison.OrdinalIgnoreCase))
                 ignorerProchaineEntree.Add(triggerKey);
             DialogueLaunchContext.Preparer(jsonDialogueLancement, fondDialogue, estUnDefi,
