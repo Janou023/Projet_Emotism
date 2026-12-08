@@ -24,7 +24,7 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "joueur",
-    "img_perso": "",
+    "img_perso": "pp_stressee.png",
     "fin": false
   },
   {
@@ -58,7 +58,7 @@
       "peur"
     ],
     "personnage": "joueur",
-    "img_perso": "",
+    "img_perso": "pp_stressee.png",
     "fin": false
   },
   {
@@ -114,7 +114,7 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "joueur",
-    "img_perso": "",
+    "img_perso": "pp_colere.png",
     "fin": false
   },
   {
@@ -142,7 +142,7 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "joueur",
-    "img_perso": "",
+    "img_perso": "pp_colere.png",
     "fin": false
   },
   {
@@ -174,7 +174,7 @@
       "colere"
     ],
     "personnage": "joueur",
-    "img_perso": "",
+    "img_perso": "pp_colere.png",
     "fin": false
   },
   {
@@ -188,7 +188,7 @@
     "carte_obtenue": "",
     "cartes": [],
     "personnage": "joueur",
-    "img_perso": "",
+    "img_perso": "pp_colere.png",
     "fin": true
   }
 ]
