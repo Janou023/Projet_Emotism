@@ -14,4 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: INTRODUCTION_JEU
   titre: Bienvenue !
+  dansListeTutoriels: 1
   texte: "Bienvenue dans Emotism ! Le but de ce jeu est de challenger tes capacit\xE9s \xE0 comprendre tes \xE9motions et celles des autres. Pour cela, tu pourras obtenir des cartes \xE9motions, que tu devras r\xE9utiliser dans des d\xE9fis."
+  pages:
+  - texte: "Bienvenue dans Emotism ! Le but de ce jeu est de challenger tes capacit\xE9s \xE0 comprendre tes \xE9motions et celles des autres. Pour cela, tu pourras obtenir des cartes \xE9motions, que tu devras r\xE9utiliser dans des d\xE9fis."
+    tailleTextePerso: 0
+    tailleTexte: 14.8
+    typeMedia: 0
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 0}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 0
+    tailleMedia: 0.55
+    gifSource: {fileID: 0}
+  - texte: "Tu verras souvent des pop up comme celui-ci aucours du jeu, ils t'aideront \xE0 mieux comprendre les dfii\xE9rentes \xE9l\xE9ments.  Si besoin, tu peux les retrouver en cliquant sur le bouton \"pop up\" dans le menu pause. "
+    tailleTextePerso: 0
+    tailleTexte: 14.8
+    typeMedia: 0
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 0}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 0
+    tailleMedia: 0.55
+    gifSource: {fileID: 0}
+  tailleAutomatique: 1
+  largeurPourcent: 70
+  hauteurPourcent: 75
+  tailleTitre: 16
+  tailleTexte: 14.8
+  alignementHorizontal: 1
+  alignementVertical: 1
+  texteBoutonFermer: 
+  largeurBoutons: 150
+  hauteurBoutons: 42
+  tailleTexteBoutons: 16

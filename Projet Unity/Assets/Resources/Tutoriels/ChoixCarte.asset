@@ -15,3 +15,28 @@ MonoBehaviour:
   id: choix_carte
   titre: Choisir une carte
   texte: "Choisis maintenant la carte \xE9motion qui correspond \xE0 celle qui est ressentie par le personnage. "
+  pages:
+  - texte: "Choisis maintenant la carte \xE9motion qui correspond \xE0 celle qui est ressentie par le personnage. "
+    tailleTextePerso: 0
+    tailleTexte: 18
+    typeMedia: 3
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 32900000, guid: a86ccb5bc5ecb0b4bb201d278cf4f22f, type: 3}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 3
+    tailleMedia: 0.8
+    gifSource: {fileID: 0}
+  tailleAutomatique: 1
+  largeurPourcent: 70
+  hauteurPourcent: 75
+  tailleTitre: 16
+  tailleTexte: 13.1
+  alignementHorizontal: 1
+  alignementVertical: 1
+  texteBoutonFermer: 
+  largeurBoutons: 122
+  hauteurBoutons: 29
+  tailleTexteBoutons: 14.8

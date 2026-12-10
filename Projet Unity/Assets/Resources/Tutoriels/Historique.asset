@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 409c03f4f4e5f67498682d4cbbc9cd31, type: 3}
+  m_Name: Historique
+  m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
+  id: historique
+  titre: "Carnet des \xC9motions"
+  dansListeTutoriels: 1
+  texte: "Ce carnet affiche les cartes que tu as d\xE9bloqu\xE9es. Clique sur une carte pour voir une description de l'\xE9motion qu'elle repr\xE9sente."
+  pages:
+  - texte: "Tu peux ici retrouver l'historique de ta conversation avec le personnage si tu as oubli\xE9 des choses !"
+    tailleTextePerso: 0
+    tailleTexte: 18
+    typeMedia: 3
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 32900000, guid: 8fd708e231ac262478b9fa6c35b91d4a, type: 3}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 3
+    tailleMedia: 0.677
+    gifSource: {fileID: 0}
+  tailleAutomatique: 1
+  largeurPourcent: 70
+  hauteurPourcent: 75
+  tailleTitre: 16
+  tailleTexte: 14.6
+  alignementHorizontal: 1
+  alignementVertical: 1
+  texteBoutonFermer: 
+  largeurBoutons: 150
+  hauteurBoutons: 42
+  tailleTexteBoutons: 16

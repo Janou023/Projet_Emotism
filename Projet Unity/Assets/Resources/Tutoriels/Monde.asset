@@ -15,3 +15,45 @@ MonoBehaviour:
   id: monde
   titre: Le monde
   texte: "Voici le monde ! Tu peux t'y balader librement. Le d\xE9fi est en bas de la carte, mais tu ne pourras pas y acc\xE9der avant d'avoir d\xE9bloqu\xE9 les deux cartes \xE9motions n\xE9cessaires \xE0 sa compl\xE9tion."
+  pages:
+  - texte: "Voici le monde ! Tu peux t'y balader librement. Le d\xE9fi est en bas de la carte, mais tu ne pourras pas y acc\xE9der avant d'avoir d\xE9bloqu\xE9 les deux cartes \xE9motions n\xE9cessaires \xE0 sa compl\xE9tion."
+    typeMedia: 0
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 0}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 0
+    tailleMedia: 0.55
+    gifSource: {fileID: 0}
+  - texte: "Pour t'y d\xE9placer, utilise les fl\xE8ches directionnelles du clavier ! "
+    typeMedia: 3
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 32900000, guid: 7e40844ee25312a4c857f79d59d3cfca, type: 3}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 3
+    tailleMedia: 0.8
+    gifSource: {fileID: 0}
+  - texte: "Maintenant, il faut aller voir ta soeur \xE0 la cabane ! un chemin en terre indique sa direction. "
+    typeMedia: 3
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 32900000, guid: 8273c1baf68c17943b26161b7330b76f, type: 3}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 3
+    tailleMedia: 0.796
+    gifSource: {fileID: 0}
+  tailleAutomatique: 1
+  largeurPourcent: 70
+  hauteurPourcent: 75
+  tailleTitre: 16
+  tailleTexte: 15
+  alignementHorizontal: 1
+  alignementVertical: 1
+  texteBoutonFermer: 

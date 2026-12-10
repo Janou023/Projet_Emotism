@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -5,12 +6,32 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Audio;
 
+/// <summary>Sur un champ texte : l'Inspector propose la liste des scènes du build (voir Editor/NomSceneDrawer).</summary>
+public class NomSceneAttribute : PropertyAttribute { }
+
 [System.Serializable]
 public class MusiqueParScene
 {
-   public string nomScene;
-   public AudioClip clip;
+   [NomScene] public string nomScene;
+   [Tooltip("Une ou plusieurs musiques : jouées l'une après l'autre, en boucle.")]
+   public List<AudioClip> musiques = new List<AudioClip>();
+   [Tooltip("Coché : ordre aléatoire (jamais deux fois de suite la même). Décoché : dans l'ordre de la liste.")]
+   public bool aleatoire;
    [Range(0f, 1f)] public float volume = 1f;
+
+   // Ancien format (une seule musique) : repris dans « musiques » (voir SoundsManager.OnValidate)
+   [HideInInspector] public AudioClip clip;
+
+   /// <summary>Musiques à jouer (sans les cases vides).</summary>
+   public List<AudioClip> Pistes()
+   {
+      List<AudioClip> pistes = new List<AudioClip>();
+      if (clip != null) pistes.Add(clip);
+      if (musiques != null)
+         foreach (AudioClip m in musiques)
+            if (m != null && !pistes.Contains(m)) pistes.Add(m);
+      return pistes;
+   }
 }
 
 public class SoundsManager : MonoBehaviour
@@ -23,7 +44,10 @@ public class SoundsManager : MonoBehaviour
    [SerializeField] private AudioMixerGroup groupeAmbiance;
    [SerializeField] private AudioMixerGroup groupeSfx;
    [Header("Musiques par scène")]
+   [Tooltip("Une ligne par scène. La musique continue sans coupure si la scène suivante utilise la même.")]
    [SerializeField] private MusiqueParScene[] musiquesParScene = new MusiqueParScene[0];
+   [Tooltip("Durée du fondu quand la musique change d'une scène à l'autre (secondes).")]
+   [SerializeField, Min(0f)] private float dureeFonduMusique = 1f;
    [SerializeField] private string sceneParametres = "MenuParametres";
    [SerializeField] private AudioClip clipAmbiance;
    [SerializeField] private string sceneAmbiance = "Monde";
@@ -59,6 +83,9 @@ public class SoundsManager : MonoBehaviour
    private AudioSource sourceClicBouton;
    private AudioSource sourceSurvolBouton;
    private int frameSonClasseur = -1;
+   private MusiqueParScene musiqueActuelle;   // réglage de la scène en cours (null = pas de musique)
+   private AudioClip pisteActuelle;
+   private Coroutine fonduMusique;
    private readonly HashSet<Button> boutonsAvecSons = new HashSet<Button>();
 
    public bool HasChallengeSuccessSound => sonDefiReussi != null;
@@ -80,6 +107,8 @@ public class SoundsManager : MonoBehaviour
          sourceMusique.loop = true;
          sourceMusique.spatialBlend = 0f;
          sourceMusique.outputAudioMixerGroup = groupeMusique;
+         // Le menu pause coupe le son du jeu (AudioListener.pause) : la musique, elle, continue
+         sourceMusique.ignoreListenerPause = true;
          sourceClavier = gameObject.AddComponent<AudioSource>();
          sourceClavier.playOnAwake = false;
          sourceClavier.loop = true;
@@ -96,8 +125,29 @@ public class SoundsManager : MonoBehaviour
       }
       else
       {
+         // Un seul SoundsManager reste pendant tout le jeu (celui de la 1re scène chargée).
+         // Celui de cette scène est un doublon : il lui transmet ses musiques avant de disparaître,
+         // pour que chaque scène puisse avoir ses propres musiques réglées dans la scène.
+         Instance.ReprendreMusiques(musiquesParScene);
          Destroy(gameObject);
       }
+   }
+
+   /// <summary>Ajoute (ou remplace, scène par scène) des réglages de musique venant d'un autre SoundsManager.</summary>
+   void ReprendreMusiques(MusiqueParScene[] autres)
+   {
+      if (autres == null || autres.Length == 0) return;
+      List<MusiqueParScene> liste = new List<MusiqueParScene>();
+      if (musiquesParScene != null) liste.AddRange(musiquesParScene);
+
+      foreach (MusiqueParScene autre in autres)
+      {
+         if (autre == null || string.IsNullOrEmpty(autre.nomScene) || autre.Pistes().Count == 0) continue;
+         int index = liste.FindIndex(m => m != null && m.nomScene == autre.nomScene);
+         if (index >= 0) liste[index] = autre;
+         else liste.Add(autre);
+      }
+      musiquesParScene = liste.ToArray();
    }
 
    private void OnDestroy()
@@ -146,41 +196,145 @@ public class SoundsManager : MonoBehaviour
       }
    }
 
+   // ---------------- musique
+
    private void MettreAJourMusique(Scene scene)
    {
       if (sourceMusique == null) return;
-      if (scene.name == sceneParametres) return;
+      if (scene.name == sceneParametres) return;   // le menu des paramètres garde la musique en cours
 
-      MusiqueParScene musique = null;
-      if (musiquesParScene != null)
+      MusiqueParScene musique = TrouverMusique(scene.name);
+      List<AudioClip> pistes = musique != null ? musique.Pistes() : new List<AudioClip>();
+      if (pistes.Count == 0)
       {
-         foreach (MusiqueParScene entree in musiquesParScene)
-         {
-            if (entree != null && entree.nomScene == scene.name)
-            {
-               musique = entree;
-               break;
-            }
-         }
-      }
-
-      if (musique == null || musique.clip == null)
-      {
-         sourceMusique.Stop();
-         sourceMusique.clip = null;
+         musiqueActuelle = null;
+         ChangerPiste(null, 0f);
          return;
       }
 
-      if (sourceMusique.clip != musique.clip)
+      musiqueActuelle = musique;
+
+      // La musique en cours fait partie de cette scène : elle continue sans coupure
+      if (pisteActuelle != null && pistes.Contains(pisteActuelle))
       {
-         sourceMusique.Stop();
-         sourceMusique.clip = musique.clip;
+         sourceMusique.loop = pistes.Count == 1;
+         if (fonduMusique == null)
+         {
+            if (!sourceMusique.isPlaying) sourceMusique.Play();
+            sourceMusique.volume = musique.volume;
+         }
+         return;
       }
 
-      sourceMusique.volume = musique.volume;
-      if (!sourceMusique.isPlaying)
-         sourceMusique.Play();
+      AudioClip premiere = musique.aleatoire ? pistes[Random.Range(0, pistes.Count)] : pistes[0];
+      ChangerPiste(premiere, musique.volume);
    }
+
+   MusiqueParScene TrouverMusique(string nomScene)
+   {
+      if (musiquesParScene == null) return null;
+      foreach (MusiqueParScene entree in musiquesParScene)
+         if (entree != null && entree.nomScene == nomScene)
+            return entree;
+      return null;
+   }
+
+   /// <summary>Passe à une autre musique avec un fondu (null = couper la musique).</summary>
+   void ChangerPiste(AudioClip clip, float volume)
+   {
+      if (clip != null && clip == pisteActuelle && sourceMusique.isPlaying && fonduMusique == null)
+      {
+         sourceMusique.volume = volume;
+         return;
+      }
+      if (fonduMusique != null) StopCoroutine(fonduMusique);
+      pisteActuelle = clip;
+      fonduMusique = StartCoroutine(FonduMusique(clip, volume));
+   }
+
+   IEnumerator FonduMusique(AudioClip clip, float volume)
+   {
+      float demiDuree = dureeFonduMusique * 0.5f;
+
+      // Fondu de sortie de la musique précédente
+      if (sourceMusique.isPlaying && sourceMusique.clip != null && demiDuree > 0f)
+      {
+         float depart = sourceMusique.volume;
+         for (float t = 0f; t < demiDuree; t += Time.unscaledDeltaTime)
+         {
+            sourceMusique.volume = Mathf.Lerp(depart, 0f, t / demiDuree);
+            yield return null;
+         }
+      }
+      sourceMusique.Stop();
+      sourceMusique.clip = clip;
+      if (clip == null)
+      {
+         fonduMusique = null;
+         yield break;
+      }
+
+      // Fondu d'entrée de la nouvelle
+      sourceMusique.loop = musiqueActuelle == null || musiqueActuelle.Pistes().Count <= 1;
+      sourceMusique.volume = demiDuree > 0f ? 0f : volume;
+      sourceMusique.Play();
+      for (float t = 0f; t < demiDuree; t += Time.unscaledDeltaTime)
+      {
+         sourceMusique.volume = Mathf.Lerp(0f, volume, t / demiDuree);
+         yield return null;
+      }
+      sourceMusique.volume = volume;
+      fonduMusique = null;
+   }
+
+   private void Update()
+   {
+      if (sourceMusique == null || musiqueActuelle == null) return;
+
+      // Réglage relu à chaque image : un changement dans l'Inspector (volume…) s'applique en direct
+      MusiqueParScene reglage = TrouverMusique(musiqueActuelle.nomScene);
+      if (reglage != null) musiqueActuelle = reglage;
+      if (fonduMusique != null) return;   // le fondu gère le volume pendant qu'il tourne
+      sourceMusique.volume = musiqueActuelle.volume;
+
+      // Plusieurs musiques dans la scène : quand l'une se termine, on enchaîne la suivante
+      if (sourceMusique.loop || sourceMusique.clip == null || sourceMusique.isPlaying) return;
+      if (!Application.isFocused) return;   // jeu en arrière-plan : la musique n'est pas finie, elle est suspendue
+
+      List<AudioClip> pistes = musiqueActuelle.Pistes();
+      if (pistes.Count == 0) return;
+      int index = pistes.IndexOf(sourceMusique.clip);
+      int suivante;
+      if (musiqueActuelle.aleatoire && pistes.Count > 1)
+      {
+         suivante = Random.Range(0, pistes.Count - 1);
+         if (suivante >= index) suivante++;   // jamais deux fois de suite la même
+      }
+      else
+      {
+         suivante = (index + 1) % pistes.Count;
+      }
+
+      pisteActuelle = pistes[suivante];
+      sourceMusique.clip = pisteActuelle;
+      sourceMusique.volume = musiqueActuelle.volume;
+      sourceMusique.Play();
+   }
+
+#if UNITY_EDITOR
+   private void OnValidate()
+   {
+      // Ancien format (un seul clip par scène) : on le range dans la liste des musiques
+      if (musiquesParScene == null) return;
+      foreach (MusiqueParScene entree in musiquesParScene)
+      {
+         if (entree == null || entree.clip == null) continue;
+         if (entree.musiques == null) entree.musiques = new List<AudioClip>();
+         if (!entree.musiques.Contains(entree.clip)) entree.musiques.Insert(0, entree.clip);
+         entree.clip = null;
+      }
+   }
+#endif
 
    public void StartTypingSound()
    {
@@ -234,6 +388,9 @@ public class SoundsManager : MonoBehaviour
       source.playOnAwake = false;
       source.spatialBlend = 0f;
       source.outputAudioMixerGroup = groupeSfx;
+      // Sons d'interface (boutons, carnet…) : joués tout de suite, même dans le menu pause.
+      // Sinon ils sont mis en attente et se jouent tous ensemble à la fermeture du menu.
+      source.ignoreListenerPause = true;
       source.clip = clip;
       source.volume = volume;
       source.Play();

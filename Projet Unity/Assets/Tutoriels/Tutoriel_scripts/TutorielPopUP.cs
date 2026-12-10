@@ -33,7 +33,15 @@ public class TutorielPopUP : MonoBehaviour
     // Positions fixes du panneau d'origine (titre en haut à gauche, bouton en bas à droite)
     public const float MargeHautTitre = 17f;
     public const float EspaceSousTitre = 7f;
-    public const float HauteurZoneBouton = 62f;
+    public const float MargeBouton = 14f;          // écart entre les boutons et les bords de la fenêtre
+    public const float EspaceAuDessusBoutons = 6f;  // écart entre les boutons et la zone de texte
+    public const float LargeurIndicateurPage = 80f;
+
+    /// <summary>Hauteur réservée en bas de la fenêtre pour les boutons.</summary>
+    public static float HauteurZoneBas(ContenuTutoriel contenu)
+    {
+        return MargeBouton + contenu.hauteurBoutons + EspaceAuDessusBoutons;
+    }
 
     private Action onClosed;
     private CanvasGroup groupeCanvas;
@@ -106,6 +114,7 @@ public class TutorielPopUP : MonoBehaviour
         contenuActuel = contenu;
         pages = contenu.PagesAffichees();
         AppliquerStyle(contenu);
+        AppliquerBoutons(contenu);
         AppliquerTailleFenetre(contenu);
         AfficherPage(0);
 
@@ -167,6 +176,10 @@ public class TutorielPopUP : MonoBehaviour
         bool aMedia = page != null && page.AUnMedia;
 
         contenuText.text = texte ?? "";
+        float tailleTexte = contenuActuel != null ? contenuActuel.TailleTextePage(page) : contenuText.fontSizeMax;
+        contenuText.fontSizeMin = Mathf.Min(8f, tailleTexte);
+        contenuText.fontSizeMax = tailleTexte;
+        contenuText.fontSize = tailleTexte;
         contenuText.gameObject.SetActive(aTexte || !aMedia);
         DisposerTexteEtMedia(page, aTexte, aMedia);
         AfficherMedia(page, aMedia);
@@ -234,12 +247,49 @@ public class TutorielPopUP : MonoBehaviour
             fondTitre.sizeDelta = new Vector2(Mathf.Max(80f, largeur), HauteurTitre(contenu.tailleTitre));
         }
 
+        // La taille du texte est appliquée page par page (AfficherPage)
         contenuText.enableAutoSizing = true;
-        contenuText.fontSizeMin = Mathf.Min(8f, contenu.tailleTexte);
-        contenuText.fontSizeMax = contenu.tailleTexte;
-        contenuText.fontSize = contenu.tailleTexte;
         contenuText.horizontalAlignment = AlignementTMP(contenu.alignementHorizontal);
         contenuText.verticalAlignment = AlignementTMP(contenu.alignementVertical);
+    }
+
+    /// <summary>Taille des boutons et de leur texte (bas de la fenêtre), réglée dans le tutoriel.</summary>
+    void AppliquerBoutons(ContenuTutoriel contenu)
+    {
+        if (boutonContinuer == null) return;
+        RectTransform r = (RectTransform)boutonContinuer.transform;
+        r.sizeDelta = new Vector2(contenu.largeurBoutons, contenu.hauteurBoutons);
+        if (texteBoutonContinuer != null) texteBoutonContinuer.fontSize = contenu.tailleTexteBoutons;
+        PlacerNavigation();
+    }
+
+    /// <summary>Bouton Précédent (symétrique de Continuer) et indicateur « 1 / 3 » entre les deux.</summary>
+    void PlacerNavigation()
+    {
+        if (boutonContinuer == null) return;
+        RectTransform original = (RectTransform)boutonContinuer.transform;
+
+        if (boutonPrecedent != null)
+        {
+            RectTransform r = (RectTransform)boutonPrecedent.transform;
+            r.anchorMin = new Vector2(1f - original.anchorMin.x, original.anchorMin.y);
+            r.anchorMax = new Vector2(1f - original.anchorMax.x, original.anchorMax.y);
+            r.pivot = new Vector2(1f - original.pivot.x, original.pivot.y);
+            r.anchoredPosition = new Vector2(-original.anchoredPosition.x, original.anchoredPosition.y);
+            r.sizeDelta = original.sizeDelta;
+            TMP_Text texte = boutonPrecedent.GetComponentInChildren<TMP_Text>(true);
+            if (texte != null && texteBoutonContinuer != null) texte.fontSize = texteBoutonContinuer.fontSize;
+        }
+
+        if (indicateurPage != null)
+        {
+            RectTransform ri = indicateurPage.rectTransform;
+            ri.anchorMin = ri.anchorMax = new Vector2(0.5f, 0f);
+            ri.pivot = new Vector2(0.5f, original.pivot.y);
+            ri.sizeDelta = new Vector2(LargeurIndicateurPage, original.sizeDelta.y);
+            ri.anchoredPosition = new Vector2(0f, original.anchoredPosition.y);
+            if (texteBoutonContinuer != null) indicateurPage.fontSize = texteBoutonContinuer.fontSize;
+        }
     }
 
     void AppliquerTailleFenetre(ContenuTutoriel contenu)
@@ -327,9 +377,16 @@ public class TutorielPopUP : MonoBehaviour
     /// </summary>
     public static Ancrage ZoneDescription(ContenuTutoriel contenu, Vector2 taille, Ancrage origine)
     {
-        if (contenu.tailleAutomatique && !contenu.AUnMedia()) return origine;
+        float bas = HauteurZoneBas(contenu) / taille.y;
+        if (contenu.tailleAutomatique && !contenu.AUnMedia())
+        {
+            // Taille d'origine, sauf si des boutons plus hauts empiètent sur le texte : on le remonte
+            if (bas <= origine.ancreMin.y) return origine;
+            return new Ancrage(new Vector2(origine.ancreMin.x, bas),
+                new Vector2(origine.ancreMax.x, Mathf.Max(bas + 0.05f, origine.ancreMax.y)),
+                origine.offsetMin, origine.offsetMax);
+        }
         float haut = (MargeHautTitre + HauteurTitre(contenu.tailleTitre) + EspaceSousTitre) / taille.y;
-        float bas = HauteurZoneBouton / taille.y;
         return new Ancrage(new Vector2(origine.ancreMin.x, bas), new Vector2(origine.ancreMax.x, Mathf.Max(bas + 0.05f, 1f - haut)),
             origine.offsetMin, origine.offsetMax);
     }
@@ -513,20 +570,13 @@ public class TutorielPopUP : MonoBehaviour
 
         // Indicateur « 1 / 3 » entre les deux boutons
         indicateurPage = new GameObject("IndicateurPage", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-        RectTransform ri = indicateurPage.rectTransform;
-        ri.SetParent(boutonContinuer.transform.parent, false);
-        ri.anchorMin = ri.anchorMax = new Vector2(0.5f, 0f);
-        ri.pivot = new Vector2(0.5f, original.pivot.y);
-        ri.sizeDelta = new Vector2(80f, original.sizeDelta.y);
-        ri.anchoredPosition = new Vector2(0f, original.anchoredPosition.y);
-        if (texteBoutonContinuer != null)
-        {
-            indicateurPage.font = texteBoutonContinuer.font;
-            indicateurPage.color = contenuText.color;
-            indicateurPage.fontSize = texteBoutonContinuer.fontSize;
-        }
+        indicateurPage.rectTransform.SetParent(boutonContinuer.transform.parent, false);
+        if (texteBoutonContinuer != null) indicateurPage.font = texteBoutonContinuer.font;
+        indicateurPage.color = contenuText.color;
         indicateurPage.alignment = TextAlignmentOptions.Center;
         indicateurPage.raycastTarget = false;
+
+        PlacerNavigation();
     }
 
     // ------------------------------------------------------------ fondu

@@ -177,15 +177,7 @@ public class DialogueUIBootstrap : MonoBehaviour
             return;
         }
 
-        if (fond != null)
-        {
-            Canvas canvas = TrouverCanvas();
-            Image imageFond = Composant<Image>(canvas != null ? canvas.transform : null, "Fond");
-            if (imageFond == null)
-                Debug.LogError("DialogueUIBootstrap : l'image UI nommée Fond est absente du Canvas.");
-            else
-                imageFond.sprite = fond;
-        }
+        AppliquerFond(fond);
 
         defiController.afficherAnimationVictoire = estDefi;
         defiController.estDefi = estDefi;
@@ -194,6 +186,18 @@ public class DialogueUIBootstrap : MonoBehaviour
         if (!string.IsNullOrEmpty(sceneRetour))
             defiController.onDefiTermine.AddListener(() => RetournerScene(sceneRetour));
         defiController.Lancer(json, 0);
+    }
+
+    /// <summary>Affiche le fond du dialogue (sans lancer le dialogue). Ne fait rien si fond est null.</summary>
+    public void AppliquerFond(Sprite fond)
+    {
+        if (fond == null) return;
+        Canvas canvas = TrouverCanvas();
+        Image imageFond = Composant<Image>(canvas != null ? canvas.transform : null, "Fond");
+        if (imageFond == null)
+            Debug.LogError("DialogueUIBootstrap : l'image UI nommée Fond est absente du Canvas.");
+        else
+            imageFond.sprite = fond;
     }
 
     void RetournerScene(string sceneRetour)

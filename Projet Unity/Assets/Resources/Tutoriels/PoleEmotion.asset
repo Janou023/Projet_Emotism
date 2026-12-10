@@ -28,7 +28,7 @@ MonoBehaviour:
     tailleMedia: 0.55
     gifSource: {fileID: 0}
   - texte: "Pour passer au dialogue suivant, clique sur la fen\xEAtre de texte, tu as aussi \xE0 disposition un Historique de conversation et les ton carnet de cartes ! "
-    typeMedia: 2
+    typeMedia: 3
     image: {fileID: 0}
     imagesGif:
     - {fileID: 21300000, guid: 59587a8da93b09542807caed61cc444b, type: 3}
@@ -238,17 +238,17 @@ MonoBehaviour:
     - {fileID: 21300000, guid: a8455bb4e8bb62541b961db124b8807b, type: 3}
     - {fileID: 21300000, guid: cfb4b0e933d74cc4796f56fdb0d2b39d, type: 3}
     imagesParSeconde: 30
-    video: {fileID: 0}
+    video: {fileID: 32900000, guid: 073c2b55a598a1143b4b84cf9c13b9fb, type: 3}
     videoEnBoucle: 1
     videoAvecSon: 0
-    disposition: 0
-    tailleMedia: 0.55
+    disposition: 3
+    tailleMedia: 0.793
     gifSource: {fileID: 2800000, guid: cc34de62ce8a2994cb6de10d651b48f9, type: 3}
   tailleAutomatique: 1
-  largeurPourcent: 70
-  hauteurPourcent: 75
+  largeurPourcent: 100
+  hauteurPourcent: 92
   tailleTitre: 16
-  tailleTexte: 18
+  tailleTexte: 15.2
   alignementHorizontal: 1
   alignementVertical: 1
   texteBoutonFermer: 

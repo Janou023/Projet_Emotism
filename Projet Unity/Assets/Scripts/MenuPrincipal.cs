@@ -55,7 +55,8 @@ public class MenuPrincipal : MonoBehaviour
         if (ProgressManager.Instance != null && sceneSauvegardee == null
             && !ProgressManager.Instance.IsEmotionUnlocked("peur"))
         {
-            DialogueLaunchContext.Preparer(texte, sprite, false, sceneGame);
+            // L'intro est le premier pôle émotion (Peur) : son tutoriel s'affiche dans la scène Dialogue
+            DialogueLaunchContext.Preparer(texte, sprite, false, sceneGame, estPoleEmotion: true);
             if (FadeManager.Instance != null)
             {
                 FadeManager.Instance.LoadSceneWithFade(sceneDialogue);

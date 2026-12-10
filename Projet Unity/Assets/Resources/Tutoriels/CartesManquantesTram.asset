@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: CartesManquantesTram
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: tram_cartes_manquantes
+  dansListeTutoriels: 0
   titre: "Cartes \xC9motion manquantes"
   texte: "Il te manque des cartes \xE9motions pour acc\xE9der \xE0 ce d\xE9fi ! "
