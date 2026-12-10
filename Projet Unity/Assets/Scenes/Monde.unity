@@ -5319,8 +5319,8 @@ MonoBehaviour:
   afficherEcranReussiteSimple: 0
   idDefi: 
   sceneRetourDefi: Monde
-  definirPositionJoueurAuRetour: 0
-  positionJoueurAuRetour: {x: 1.8, y: 13.2, z: 0}
+  definirPositionJoueurAuRetour: 1
+  positionJoueurAuRetour: {x: -13.4, y: 6, z: 0}
   interactKey: 101
   joueur: {fileID: 0}
   distanceInteraction: 1.5
@@ -9002,8 +9002,8 @@ MonoBehaviour:
   afficherEcranReussiteSimple: 0
   idDefi: 
   sceneRetourDefi: Monde
-  definirPositionJoueurAuRetour: 0
-  positionJoueurAuRetour: {x: 1.8, y: 13.12, z: 0}
+  definirPositionJoueurAuRetour: 1
+  positionJoueurAuRetour: {x: -1.96, y: 15.5, z: 0}
   interactKey: 101
   joueur: {fileID: 0}
   distanceInteraction: 1.5
@@ -9198,14 +9198,11 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 1.3152895, y: 3.396648}
-      - {x: 4.4516644, y: 3.3025298}
+    - - {x: 4.4516644, y: 3.3025298}
       - {x: -4.516334, y: 3.385123}
       - {x: -4.4664106, y: 3.3697448}
       - {x: -4.223814, y: -0.49820948}
       - {x: -3.0098917, y: -0.47224236}
-      - {x: -2.9097095, y: 2.1569977}
-      - {x: -1.018188, y: 2.026516}
       - {x: -1.0297606, y: -0.3626995}
       - {x: 0.29593074, y: -0.34427428}
       - {x: 0.29358864, y: 0.06771088}
@@ -13831,11 +13828,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4344075688236659796, guid: 243606d592ad18a46b62ea488fa9e853, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.75
+      value: 1.8
       objectReference: {fileID: 0}
     - target: {fileID: 4344075688236659796, guid: 243606d592ad18a46b62ea488fa9e853, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8
+      value: 13.12
       objectReference: {fileID: 0}
     - target: {fileID: 4344075688236659796, guid: 243606d592ad18a46b62ea488fa9e853, type: 3}
       propertyPath: m_LocalPosition.z
