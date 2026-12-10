@@ -222,7 +222,8 @@ public class DialogueManager : MonoBehaviour
             if (portraitGauche != null) portraitGauche.Hide();
             if (portraitDroit != null)
             {
-                if (portraitPenseeJoueur != null) portraitDroit.Show(portraitPenseeJoueur, true);
+                Sprite spritePensee = d.portraitPensee != null ? d.portraitPensee : portraitPenseeJoueur;
+                if (spritePensee != null) portraitDroit.Show(spritePensee, true);
                 else portraitDroit.Hide();
             }
         }
@@ -312,6 +313,14 @@ public class DialogueManager : MonoBehaviour
     // ---------------- Question / choix ----------------
 
     /// <summary>Affiche un texte fixe dans la boîte (sans avancer) : question en attente d'une réponse.</summary>
+    /// <summary>Affiche le portrait du joueur (côté droit, comme ses pensées) et retire celui d'en face.</summary>
+    public void AfficherPortraitJoueur(Sprite sprite)
+    {
+        if (sprite == null) return;
+        if (portraitGauche != null) portraitGauche.Hide();
+        if (portraitDroit != null) portraitDroit.Show(sprite, true);
+    }
+
     public void AfficherInvite(string texte)
     {
         texte = NomJoueur.Appliquer(texte, nomJoueur);

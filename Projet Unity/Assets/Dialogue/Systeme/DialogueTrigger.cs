@@ -301,6 +301,20 @@ public class DialogueTrigger : MonoBehaviour
         defi.Lancer(json, 0);
     }
 
+    /// <summary>
+    /// Vrai quand le joueur est assez près pour lancer le dialogue avec E ou un clic
+    /// (utilisé par IndicationInteraction pour afficher l'aide).
+    /// </summary>
+    public bool PeutInteragir()
+    {
+        if (startAutomatically || lancementEnCours || joueur == null || !isActiveAndEnabled) return false;
+        if (PauseMenu.EstEnPause) return false;
+        if (DialogueManager.IsActive && DialogueManager.Instance != null) return false;
+        if (DialogueDejaTermine()) return false;
+        if (onlyOnce && (done || completedTriggers.Contains(CleDeclencheur()))) return false;
+        return Vector2.SqrMagnitude(transform.position - joueur.position) <= distanceInteraction * distanceInteraction;
+    }
+
     // Si la transition en fondu est refusée (déjà en cours), on charge directement la scène
     // pour ne pas rester bloqué avec « lancement en cours ».
     void ChargerScene(string scene)

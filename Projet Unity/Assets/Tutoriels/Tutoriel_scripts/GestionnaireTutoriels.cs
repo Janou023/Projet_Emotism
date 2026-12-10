@@ -104,9 +104,9 @@ public class GestionnaireTutoriels : MonoBehaviour
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(contenu.titre) || string.IsNullOrWhiteSpace(contenu.texte))
+        if (string.IsNullOrWhiteSpace(contenu.titre) || contenu.EstVide())
         {
-            Debug.LogError("Chaque tutoriel doit avoir un titre et un texte.", contenu);
+            Debug.LogError("Chaque tutoriel doit avoir un titre et un texte (ou une page avec un média).", contenu);
             return false;
         }
 

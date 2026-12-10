@@ -430,6 +430,7 @@ GameObject:
   - component: {fileID: 354181335}
   - component: {fileID: 354181334}
   - component: {fileID: 354181336}
+  - component: {fileID: 354181337}
   m_Layer: 0
   m_Name: MenuManager
   m_TagString: Untagged
@@ -451,6 +452,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   sceneGame: Monde
   sceneDialogue: Dialogue
+  sceneDefiFinal: Defi_Tram
+  idDefiFinal: tram
   texte: {fileID: 4900000, guid: 212b9fb2c4eda6d42896e9652a79ef49, type: 3}
   sprite: {fileID: 5646021317661710079, guid: cba78b4fafeac6d45a7849fb6e7905bc, type: 3}
   sceneParametres: MenuParametres
@@ -486,6 +489,26 @@ MonoBehaviour:
   confirmationPanel: {fileID: 1582581618}
   boutonNon: {fileID: 1351671483}
   boutonNouvellePartie: {fileID: 1567437628}
+--- !u!114 &354181337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354181333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbed9dd34f23483ea0e3134e0fb342c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupMusique
+  titre: Musique
+  message: "Ce jeu contient de la musique.\nCliquez sur le haut-parleur si vous voulez la couper.\n(Ce choix est toujours disponible dans les param\xE8tres)"
+  texteMusiqueActive: "Musique activ\xE9e"
+  texteMusiqueCoupee: "Musique coup\xE9e"
+  texteBouton: Continuer
+  police: {fileID: 11400000, guid: bf5da6bb181f8074d99d8674315a156c, type: 2}
+  afficherAChaqueLancement: 1
+  dureeFondu: 0.25
 --- !u!1 &458826417
 GameObject:
   m_ObjectHideFlags: 0
