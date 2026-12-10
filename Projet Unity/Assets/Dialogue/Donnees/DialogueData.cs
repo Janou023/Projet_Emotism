@@ -36,6 +36,7 @@ public class Dialogue
     public bool utiliserExpression;          // faux = portrait neutre
     public Emotion expression;               // émotion du personnage pendant cette ligne
     public bool pensee;                      // vrai = texte en italique, sans sprite
+    [NonSerialized] public Sprite portraitPensee;   // portrait du joueur pendant cette pensée (null = portrait de pensée par défaut)
 }
 
 /// <summary>Réponse du joueur à une question « quelle émotion ? ».</summary>

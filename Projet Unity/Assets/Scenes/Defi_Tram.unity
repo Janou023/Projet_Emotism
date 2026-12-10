@@ -2354,6 +2354,7 @@ GameObject:
   - component: {fileID: 7284043750986115003}
   - component: {fileID: 7284043750986115004}
   - component: {fileID: 7284043750986115005}
+  - component: {fileID: 7284043750986115006}
   m_Layer: 0
   m_Name: PNJ tram
   m_TagString: Untagged
@@ -2553,3 +2554,21 @@ SceneRoots:
   - {fileID: 7284043750986115001}
   - {fileID: 780000000000000001}
   - {fileID: 8551039823291306400}
+--- !u!114 &7284043750986115006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7284043750986115000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfa36c9fb54a45b7833e8e8b2e36e939, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IndicationInteraction
+  texteAvant: Appuie sur
+  texteMilieu: ou
+  texteApres: pour interagir
+  police: {fileID: 11400000, guid: bf5da6bb181f8074d99d8674315a156c, type: 2}
+  margeAuDessus: 0.3
+  dureeFondu: 0.25

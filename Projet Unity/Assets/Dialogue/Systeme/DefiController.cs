@@ -137,6 +137,7 @@ public class DefiController : MonoBehaviour
 
                     attenteCarte = true;
                     dialogueManager.AfficherInvite(e.invite);
+                    dialogueManager.AfficherPortraitJoueur(PortraitJoueur(e));
                     if (classeur == null || interfaceCarte == null)
                     {
                         Debug.LogError("DefiController : assigne le UIClasseur et l'interface de réponse pour afficher le carnet pendant la question.");
@@ -164,7 +165,7 @@ public class DefiController : MonoBehaviour
         dialogueManager.AjouterAuHistorique(dialogueManager.NomAffichageJoueur, NomJoueur.Appliquer(c.texte, dialogueManager.nomJoueur));
         etapeCourante = c.suivant;
 
-        List<Dialogue> pensees = ConstruirePensees(etapeAvecChoix.pensees);
+        List<Dialogue> pensees = ConstruirePensees(etapeAvecChoix.pensees, PortraitJoueur(etapeAvecChoix));
         if (pensees.Count > 0)
             dialogueManager.Demarrer(pensees, JouerEtape);
         else
@@ -450,12 +451,19 @@ public class DefiController : MonoBehaviour
         }
 
         if (e.type != TypeQuestion.Choix)
-            liste.AddRange(ConstruirePensees(e.pensees));
+            liste.AddRange(ConstruirePensees(e.pensees, PortraitJoueur(e)));
 
         return liste;
     }
 
-    static List<Dialogue> ConstruirePensees(List<string> textes)
+    /// <summary>Image "img_perso" de l'étape quand elle concerne le joueur (pensées, question), sinon null.</summary>
+    Sprite PortraitJoueur(EtapeDefi e)
+    {
+        if (e == null || EtapeDefi.Normaliser(e.personnage) != "joueur") return null;
+        return ChargerPortrait(e.imgPerso);
+    }
+
+    static List<Dialogue> ConstruirePensees(List<string> textes, Sprite portrait = null)
     {
         List<Dialogue> liste = new List<Dialogue>();
         foreach (string t in textes)
@@ -463,6 +471,7 @@ public class DefiController : MonoBehaviour
             Dialogue d = new Dialogue();
             d.texte = t;
             d.pensee = true;
+            d.portraitPensee = portrait;
             liste.Add(d);
         }
         return liste;
