@@ -207,7 +207,7 @@ public class DialogueTrigger : MonoBehaviour
                 if (!definirPositionJoueurAuRetour)
                     ignorerProchaineEntree.Add(CleDeclencheur());
                 DialogueLaunchContext.Preparer(jsonDialogueApresEmotion, fondDialogue, estUnDefi,
-                    sceneRetour, afficherEcranReussiteSimple, idDefi);
+                    sceneRetour, afficherEcranReussiteSimple, idDefi, !estUnDefi);
                 done = true;
                 lancementEnCours = true;
                 if (hint != null) hint.SetActive(false);
@@ -277,7 +277,7 @@ public class DialogueTrigger : MonoBehaviour
                 && string.Equals(sceneRetour, gameObject.scene.name, System.StringComparison.OrdinalIgnoreCase))
                 ignorerProchaineEntree.Add(triggerKey);
             DialogueLaunchContext.Preparer(jsonDialogueLancement, fondDialogue, estUnDefi,
-                sceneRetour, afficherEcranReussiteSimple, idDefi);
+                sceneRetour, afficherEcranReussiteSimple, idDefi, !estUnDefi);
             done = true;
             lancementEnCours = true;
             if (onlyOnce) completedTriggers.Add(triggerKey);

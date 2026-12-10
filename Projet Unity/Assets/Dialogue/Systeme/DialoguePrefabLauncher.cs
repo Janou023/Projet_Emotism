@@ -23,14 +23,23 @@ public class DialoguePrefabLauncher : MonoBehaviour
 
     void Start()
     {
-        if (demarrerAuLancement && instance != null)
-        {
-            if (hasLaunchSettings)
-                instance.LancerDialogue(launchSettings.Json, launchSettings.Fond,
-                    launchSettings.EstDefi, launchSettings.SceneRetour,
-                    launchSettings.EcranReussiteSimple, launchSettings.IdDefi);
-            else
-                instance.LancerDialogue();
-        }
+        if (!demarrerAuLancement || instance == null) return;
+
+        // Entrée dans un pôle émotion : tutoriel du pôle d'abord (une seule fois), puis le dialogue
+        if (hasLaunchSettings && launchSettings.EstPoleEmotion && !launchSettings.EstDefi
+            && GestionnaireTutoriels.Instance.AfficherTutorielPoleEmotion(LancerDialogue))
+            return;
+        LancerDialogue();
+    }
+
+    void LancerDialogue()
+    {
+        if (instance == null) return;
+        if (hasLaunchSettings)
+            instance.LancerDialogue(launchSettings.Json, launchSettings.Fond,
+                launchSettings.EstDefi, launchSettings.SceneRetour,
+                launchSettings.EcranReussiteSimple, launchSettings.IdDefi);
+        else
+            instance.LancerDialogue();
     }
 }
