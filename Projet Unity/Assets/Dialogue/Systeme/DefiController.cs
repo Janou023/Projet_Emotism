@@ -499,6 +499,11 @@ public class DefiController : MonoBehaviour
             }
         }
 
+        // "Image_1" peut désigner une découpe de la planche "Image.png" (sprite en mode Multiple).
+        int separateur = chemin.LastIndexOf('_');
+        if (sprite == null && separateur > 0)
+            sprite = System.Array.Find(Resources.LoadAll<Sprite>(chemin.Substring(0, separateur)), s => s.name == nom);
+
         if (sprite == null)
             Debug.LogWarning("DefiController : portrait introuvable « " + nom + " ». Fichier attendu : Assets/Resources/"
                              + chemin + ".png (importé en Sprite). Le portrait habituel du personnage est utilisé.");
