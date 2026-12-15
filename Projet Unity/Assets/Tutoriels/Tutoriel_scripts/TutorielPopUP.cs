@@ -475,8 +475,9 @@ public class TutorielPopUP : MonoBehaviour
     void JouerVideo(PageTutoriel page)
     {
         VideoClip clip = page.video;
-        int largeur = Mathf.Max(16, (int)clip.width);
-        int hauteur = Mathf.Max(16, (int)clip.height);
+        Vector2Int taille = VideoWeb.Taille(clip);
+        int largeur = taille.x;
+        int hauteur = taille.y;
         if (textureVideo == null || textureVideo.width != largeur || textureVideo.height != hauteur)
         {
             LibererVideo();
@@ -494,7 +495,7 @@ public class TutorielPopUP : MonoBehaviour
 
         lecteurVideo.Stop();
         lecteurVideo.targetTexture = textureVideo;
-        lecteurVideo.clip = clip;
+        VideoWeb.Assigner(lecteurVideo, clip);
         lecteurVideo.isLooping = page.videoEnBoucle;
         lecteurVideo.audioOutputMode = page.videoAvecSon ? VideoAudioOutputMode.Direct : VideoAudioOutputMode.None;
         lecteurVideo.Play();

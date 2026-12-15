@@ -358,15 +358,15 @@ public class DefiController : MonoBehaviour
         videoRect.offsetMin = Vector2.zero;
         videoRect.offsetMax = Vector2.zero;
 
-        int width = Mathf.Clamp((int)animation.width, 1, 1920);
-        int height = Mathf.Clamp((int)animation.height, 1, 1080);
+        Vector2Int taille = VideoWeb.Taille(animation);
+        int width = taille.x;
+        int height = taille.y;
         RenderTexture texture = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32);
         texture.Create();
         videoObject.GetComponent<RawImage>().texture = texture;
 
         VideoPlayer player = ecran.AddComponent<VideoPlayer>();
-        player.source = VideoSource.VideoClip;
-        player.clip = animation;
+        VideoWeb.Assigner(player, animation);
         player.renderMode = VideoRenderMode.RenderTexture;
         player.targetTexture = texture;
         player.aspectRatio = VideoAspectRatio.FitInside;

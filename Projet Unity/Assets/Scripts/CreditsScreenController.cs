@@ -150,13 +150,14 @@ public class CreditsScreenController : MonoBehaviour
         cameraFond.cullingMask = 0;
         cameraFond.depth = -1f;
 
-        int largeur = Mathf.Max(16, (int)fondMenuPrincipal.width);
-        int hauteur = Mathf.Max(16, (int)fondMenuPrincipal.height);
+        Vector2Int taille = VideoWeb.Taille(fondMenuPrincipal);
+        int largeur = taille.x;
+        int hauteur = taille.y;
         textureFond = new RenderTexture(largeur, hauteur, 0);
 
         VideoPlayer video = objetCamera.AddComponent<VideoPlayer>();
         video.playOnAwake = false;
-        video.clip = fondMenuPrincipal;
+        VideoWeb.Assigner(video, fondMenuPrincipal);
         video.renderMode = VideoRenderMode.RenderTexture;
         video.targetTexture = textureFond;
         video.audioOutputMode = VideoAudioOutputMode.None;
