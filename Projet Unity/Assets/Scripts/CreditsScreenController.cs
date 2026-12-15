@@ -189,8 +189,8 @@ public class CreditsScreenController : MonoBehaviour
         string liste = participants != null ? string.Join("\n\n", participants) : "";
         return "\n\n\n\n\n\n" +
             "CRÉATION DU JEU\n\n" + liste + "\n\n\n\n\n\n" +
-            "Merci d'avoir joué à Emotism !!.\n\n" +
-            "Prenez soin de vous :) A bientôt !\n\n\n\n\n\n";
+            "Merci d'avoir joué à Emotism !!\n\n" +
+            "Prenez soin de vous :) À bientôt !\n\n\n\n\n\n";
     }
 
     IEnumerator DefilerCredits()

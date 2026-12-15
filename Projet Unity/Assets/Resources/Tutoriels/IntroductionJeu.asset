@@ -30,7 +30,7 @@ MonoBehaviour:
     disposition: 0
     tailleMedia: 0.55
     gifSource: {fileID: 0}
-  - texte: "Tu verras souvent des pop up comme celui-ci aucours du jeu, ils t'aideront \xE0 mieux comprendre les dfii\xE9rentes \xE9l\xE9ments.  Si besoin, tu peux les retrouver en cliquant sur le bouton \"pop up\" dans le menu pause. "
+  - texte: "Tu verras souvent des pop-up comme celui-ci au cours du jeu, ils t'aideront \xE0 mieux comprendre les diff\xE9rents \xE9l\xE9ments. Si besoin, tu peux les retrouver en cliquant sur le bouton \"Tutoriels\" dans le menu pause. "
     tailleTextePerso: 0
     tailleTexte: 14.8
     typeMedia: 0

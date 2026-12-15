@@ -38,7 +38,7 @@ MonoBehaviour:
     disposition: 3
     tailleMedia: 0.8
     gifSource: {fileID: 0}
-  - texte: "Maintenant, il faut aller voir ta soeur \xE0 la cabane ! un chemin en terre indique sa direction. "
+  - texte: "Maintenant, il faut aller voir ta s\u0153ur \xE0 la cabane ! Un chemin en terre indique sa direction. "
     typeMedia: 3
     image: {fileID: 0}
     imagesGif: []

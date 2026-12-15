@@ -30,7 +30,7 @@ public class CompteurCartes : MonoBehaviour
     public void Rafraichir()
     {
         int n = classeur != null ? classeur.NombreCartes : 0;
-        texte.text = n + " / " + total + " emotions decouvertes";
+        texte.text = n + " / " + total + " émotions découvertes";
         if (remplissage != null && total > 0)
             remplissage.fillAmount = Mathf.Clamp01((float)n / total);
     }

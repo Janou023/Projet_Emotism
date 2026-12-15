@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContenuTutoriel
   id: pole_emotion
   titre: "P\xF4le \xC9motion"
+  dansListeTutoriels: 1
   texte: "Tu es maintenant dans un p\xF4le \xE9motion. C'est ici que tu peux parler \xE0 des personnages pour comprendre leurs \xE9motions et d\xE9bloquer une carte \xE0 utiliser dans le d\xE9fi qui t'attend ! \n "
   pages:
   - texte: "Tu es maintenant dans un p\xF4le \xE9motion. C'est ici que tu peux parler \xE0 des personnages pour comprendre leurs \xE9motions et d\xE9bloquer une carte \xE0 utiliser dans le d\xE9fi qui t'attend ! \n "
+    tailleTextePerso: 0
+    tailleTexte: 18
     typeMedia: 0
     image: {fileID: 0}
     imagesGif: []
@@ -27,7 +30,9 @@ MonoBehaviour:
     disposition: 0
     tailleMedia: 0.55
     gifSource: {fileID: 0}
-  - texte: "Pour passer au dialogue suivant, clique sur la fen\xEAtre de texte, tu as aussi \xE0 disposition un Historique de conversation et les ton carnet de cartes ! "
+  - texte: "Pour passer au dialogue suivant, clique sur la fen\xEAtre de texte. Si le texte est encore en train d'appara\xEEtre, un clic le fera avancer plus vite.  "
+    tailleTextePerso: 0
+    tailleTexte: 18
     typeMedia: 3
     image: {fileID: 0}
     imagesGif:
@@ -244,6 +249,19 @@ MonoBehaviour:
     disposition: 3
     tailleMedia: 0.793
     gifSource: {fileID: 2800000, guid: cc34de62ce8a2994cb6de10d651b48f9, type: 3}
+  - texte: "Tu as aussi \xE0 ta disposition un historique de la conversation et un carnet contenant tes cartes \xE9motions !"
+    tailleTextePerso: 0
+    tailleTexte: 15.2
+    typeMedia: 1
+    image: {fileID: -4136198677509600140, guid: 474eb79fdd42fba4a814f41618eea9f3, type: 3}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 0}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 0
+    tailleMedia: 0.55
+    gifSource: {fileID: 0}
   tailleAutomatique: 1
   largeurPourcent: 100
   hauteurPourcent: 92
@@ -252,3 +270,6 @@ MonoBehaviour:
   alignementHorizontal: 1
   alignementVertical: 1
   texteBoutonFermer: 
+  largeurBoutons: 150
+  hauteurBoutons: 42
+  tailleTexteBoutons: 16
