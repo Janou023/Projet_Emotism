@@ -31,6 +31,30 @@ public static class VideoWeb
 #endif
     }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // Les VideoPlayer déjà placés dans les scènes (ex. fond du menu principal) utilisent un VideoClip :
+    // on les bascule en lecture par URL à chaque chargement de scène.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => Convertir();
+        Convertir();
+    }
+
+    static void Convertir()
+    {
+        foreach (VideoPlayer lecteur in Object.FindObjectsByType<VideoPlayer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (lecteur.source != VideoSource.VideoClip || lecteur.clip == null) continue;
+            bool jouer = lecteur.playOnAwake;
+            VideoClip clip = lecteur.clip;
+            lecteur.Stop();
+            Assigner(lecteur, clip);
+            if (jouer && lecteur.gameObject.activeInHierarchy) lecteur.Play();
+        }
+    }
+#endif
+
     /// <summary>Dimensions de la vidéo (inconnues en WebGL : on prend du 16/9).</summary>
     public static Vector2Int Taille(VideoClip clip)
     {
