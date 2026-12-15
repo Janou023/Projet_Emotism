@@ -8,6 +8,9 @@ using UnityEngine.EventSystems;
 public class GestionnaireTutoriels : MonoBehaviour
 {
     private const string PrefixeCleSauvegarde = "TutorielVu_";
+    // Ordre d'affichage (1, 2, 3…) de chaque tutoriel déjà montré, pour la liste du menu pause
+    private const string PrefixeCleAffiche = "TutorielAffiche_";
+    private const string CleCompteurAffiche = "TutorielAfficheCompteur";
     private static readonly HashSet<string> tutorielsReinitialisesPourTest = new HashSet<string>();
     private static GestionnaireTutoriels instance;
     public static GestionnaireTutoriels Instance => instance != null ? instance : TrouverOuCreer();
@@ -19,6 +22,7 @@ public class GestionnaireTutoriels : MonoBehaviour
     [SerializeField] private ContenuTutoriel aideCartes;
     [SerializeField] private ContenuTutoriel aideChoix;
     [SerializeField] private ContenuTutoriel aideCarnet;
+    [SerializeField] private ContenuTutoriel aideHistorique;
     [SerializeField] private ContenuTutoriel tutorielMonde;
     [SerializeField] private ContenuTutoriel tutorielPoleEmotion;
     [SerializeField] private ContenuTutoriel tutorielDefi;
@@ -130,11 +134,70 @@ public class GestionnaireTutoriels : MonoBehaviour
         }
 
         if (enregistrerCommeVu)
-        {
             PlayerPrefs.SetInt(cleSauvegarde, 1);
-            PlayerPrefs.Save();
-        }
+        MarquerAffiche(contenu);
+        PlayerPrefs.Save();
         return true;
+    }
+
+    // ------------------------------------------------------------ liste du menu pause
+
+    static void MarquerAffiche(ContenuTutoriel contenu)
+    {
+        string cle = PrefixeCleAffiche + contenu.id;
+        if (PlayerPrefs.HasKey(cle)) return;
+        int ordre = PlayerPrefs.GetInt(CleCompteurAffiche, 0) + 1;
+        PlayerPrefs.SetInt(CleCompteurAffiche, ordre);
+        PlayerPrefs.SetInt(cle, ordre);
+    }
+
+    static bool DejaAffiche(ContenuTutoriel contenu)
+    {
+        return PlayerPrefs.HasKey(PrefixeCleAffiche + contenu.id)
+            || PlayerPrefs.GetInt(PrefixeCleSauvegarde + contenu.id, 0) == 1;   // vus avant l'ajout de la liste
+    }
+
+    /// <summary>Tous les tutoriels connus : ceux de Resources/Tutoriels et ceux assignés à ce gestionnaire.</summary>
+    List<ContenuTutoriel> TousLesTutoriels()
+    {
+        List<ContenuTutoriel> tous = new List<ContenuTutoriel>(Resources.LoadAll<ContenuTutoriel>("Tutoriels"));
+        foreach (ContenuTutoriel c in new[] { tutorielAuLancement, aideCartes, aideChoix, aideCarnet, aideHistorique,
+                     tutorielMonde, tutorielPoleEmotion, tutorielDefi })
+            if (c != null && !tous.Contains(c)) tous.Add(c);
+        return tous;
+    }
+
+    /// <summary>Tutoriels déjà vus et à proposer dans le menu pause, dans l'ordre où ils ont été vus.</summary>
+    public List<ContenuTutoriel> TutorielsDejaVus()
+    {
+        List<ContenuTutoriel> liste = new List<ContenuTutoriel>();
+        HashSet<string> ids = new HashSet<string>();
+        foreach (ContenuTutoriel c in TousLesTutoriels())
+        {
+            if (c == null || !c.dansListeTutoriels || string.IsNullOrWhiteSpace(c.id) || c.EstVide()) continue;
+            if (!DejaAffiche(c) || !ids.Add(c.id)) continue;
+            liste.Add(c);
+        }
+        // Vus avant l'ajout de la liste (pas de numéro d'ordre) : en tête
+        liste.Sort((a, b) => PlayerPrefs.GetInt(PrefixeCleAffiche + a.id, 0)
+            .CompareTo(PlayerPrefs.GetInt(PrefixeCleAffiche + b.id, 0)));
+        return liste;
+    }
+
+    /// <summary>Réaffiche un tutoriel déjà vu (depuis le menu pause).</summary>
+    public bool RevoirTutoriel(ContenuTutoriel contenu, Action onClosed)
+    {
+        return AfficherMessage(contenu, onClosed);
+    }
+
+    /// <summary>Vrai si un pop-up de tutoriel est affiché.</summary>
+    public bool PopUpOuvert => panneauTutoriel != null && panneauTutoriel.gameObject.activeInHierarchy;
+
+    /// <summary>Ferme le pop-up de tutoriel s'il est ouvert (son action de fermeture est appelée).</summary>
+    public void FermerTutorielOuvert()
+    {
+        if (panneauTutoriel != null && panneauTutoriel.gameObject.activeInHierarchy)
+            panneauTutoriel.FermerPopUp();
     }
 
     private static bool ReinitialiserStatutPourTest(ContenuTutoriel contenu)
@@ -184,6 +247,13 @@ public class GestionnaireTutoriels : MonoBehaviour
         return AfficherTutoriel(contenu, onClosed);
     }
 
+    /// <summary>Tutoriel de l'historique (une seule fois), à la première ouverture de l'historique.</summary>
+    public bool AfficherAideHistorique(Action onClosed)
+    {
+        ContenuTutoriel contenu = aideHistorique != null ? aideHistorique : Ressource("Historique");
+        return AfficherTutoriel(contenu, onClosed);
+    }
+
     public bool AfficherDemandeCarte(Action onClosed)
     {
         ContenuTutoriel contenu = aideChoix != null ? aideChoix : Ressource("ChoixCarte");
@@ -220,6 +290,7 @@ public class GestionnaireTutoriels : MonoBehaviour
         Reinitialiser(aideCartes);
         Reinitialiser(aideChoix);
         Reinitialiser(aideCarnet);
+        Reinitialiser(aideHistorique);
         Reinitialiser(tutorielMonde);
         Reinitialiser(tutorielPoleEmotion);
         Reinitialiser(tutorielDefi);
@@ -227,7 +298,12 @@ public class GestionnaireTutoriels : MonoBehaviour
         Reinitialiser(Ressource("PoleEmotion"));
         Reinitialiser(Ressource("Defi"));
         Reinitialiser(Ressource("Carnet"));
+        Reinitialiser(Ressource("Historique"));
         Reinitialiser(Ressource("ChoixCarte"));
+        // Nouvelle partie : tous les tutoriels redeviennent « jamais vus » et la liste repart de zéro
+        foreach (ContenuTutoriel c in TousLesTutoriels())
+            Reinitialiser(c);
+        PlayerPrefs.DeleteKey(CleCompteurAffiche);
         PlayerPrefs.Save();
     }
 
@@ -235,6 +311,7 @@ public class GestionnaireTutoriels : MonoBehaviour
     {
         if (contenu == null || string.IsNullOrWhiteSpace(contenu.id)) return;
         PlayerPrefs.DeleteKey(PrefixeCleSauvegarde + contenu.id);
+        PlayerPrefs.DeleteKey(PrefixeCleAffiche + contenu.id);
     }
 
     private static ContenuTutoriel Ressource(string nom)

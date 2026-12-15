@@ -18,7 +18,7 @@ public class CameraFollow : MonoBehaviour
             transform.position = ClampToBackground(player.position + posOffset);
     }
 
-    void Update()
+    void LateUpdate()
     {
         if (player == null) return;
 

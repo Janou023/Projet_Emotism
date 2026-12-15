@@ -81,6 +81,7 @@
     "cartes": [
       "peur"
     ],
+    "solution" : "Ici, le personnage est stressé car il ne retrouve pas son ticket et il a peur de l'amende. Il est sous pression et la situation est stressante. L'émotion correspondante est donc la peur.",
     "personnage": "joueur",
     "img_perso": "pp_stressee.png",
     "fin": false
@@ -193,6 +194,7 @@
       "question": "Quelle émotion peux-tu ressentir dans cette situation ? Glisse la carte émotion correspondante dans l'emplacement."
     },
     "indice": "Le contrôleur vient de te refuser l'entrée du tram juste parce qu'il l'a décidé. C'est très énervant !",
+    "solution" : "Ici le personnage est énervé car le contrôleur lui refuse l'accès au tram sans raison valable. L'émotion correspondante est donc la colère.",
     "carte_obtenue": "",
     "cartes": [
       "colere"

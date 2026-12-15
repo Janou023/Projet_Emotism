@@ -15,3 +15,28 @@ MonoBehaviour:
   id: carnet
   titre: "Carnet des \xC9motions"
   texte: "Ce carnet affiche les cartes que tu as d\xE9bloqu\xE9es. Clique sur une carte pour voir une description de l'\xE9motion qu'elle repr\xE9sente."
+  pages:
+  - texte: "Ce carnet affiche les cartes que tu as d\xE9bloqu\xE9es. Clique sur une carte pour voir une description de l'\xE9motion qu'elle repr\xE9sente (C'est normal si tu n'en as pas encore, tu vas les obtenir au fur et \xE0 mesure)"
+    tailleTextePerso: 0
+    tailleTexte: 12.4
+    typeMedia: 3
+    image: {fileID: 0}
+    imagesGif: []
+    imagesParSeconde: 10
+    video: {fileID: 32900000, guid: 2b2eecbaee845a9409ef330141f4f588, type: 3}
+    videoEnBoucle: 1
+    videoAvecSon: 0
+    disposition: 3
+    tailleMedia: 0.705
+    gifSource: {fileID: 0}
+  tailleAutomatique: 1
+  largeurPourcent: 70
+  hauteurPourcent: 75
+  tailleTitre: 17.2
+  tailleTexte: 12.2
+  alignementHorizontal: 1
+  alignementVertical: 1
+  texteBoutonFermer: 
+  largeurBoutons: 109
+  hauteurBoutons: 31.4
+  tailleTexteBoutons: 16

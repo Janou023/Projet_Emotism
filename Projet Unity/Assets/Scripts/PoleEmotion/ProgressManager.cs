@@ -28,6 +28,21 @@ public class ProgressManager : MonoBehaviour
 
     string SavePath => Path.Combine(Application.persistentDataPath, "sauvegarde.json");
 
+    // Créé dès le lancement du jeu, avant la première scène : le menu principal (sans ProgressManager
+    // dans sa scène) doit pouvoir lire et effacer la sauvegarde (« Nouvelle partie », intro, prénom).
+    // Les ProgressManager posés dans les scènes deviennent des doublons et se détruisent (voir Awake).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void CreerAuLancement()
+    {
+        if (Instance != null) return;
+        new GameObject("ProgressManager").AddComponent<ProgressManager>();
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Awake()
     {
         if (Instance != null && Instance != this)

@@ -15,6 +15,8 @@ public class DialogueHistory : MonoBehaviour
     public int maxEntries = 100;
 
     readonly List<string> entries = new List<string>();
+    bool tutorielTraite;    // le tutoriel de l'historique a déjà été proposé dans cette scène
+    bool tutorielOuvert;    // pop-up du tutoriel affiché : l'historique s'ouvrira à sa fermeture
 
     void Start()
     {
@@ -39,6 +41,25 @@ public class DialogueHistory : MonoBehaviour
             Debug.LogError("DialogueHistory : History Panel n'est pas assigné.");
             return;
         }
+
+        // Première ouverture : tutoriel de l'historique d'abord (une seule fois), puis l'historique
+        if (!historyPanel.activeSelf)
+        {
+            if (tutorielOuvert) return;
+            if (!tutorielTraite)
+            {
+                tutorielTraite = true;
+                tutorielOuvert = true;
+                bool popupAffiche = GestionnaireTutoriels.Instance.AfficherAideHistorique(() =>
+                {
+                    tutorielOuvert = false;
+                    if (this != null && historyPanel != null && !historyPanel.activeSelf) Toggle();
+                });
+                if (popupAffiche) return;
+                tutorielOuvert = false;
+            }
+        }
+
         MettreHistoriqueAuPremierPlan();
         bool ouvrir = !historyPanel.activeSelf;
         historyPanel.SetActive(ouvrir);

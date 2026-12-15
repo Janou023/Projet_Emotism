@@ -8,6 +8,7 @@ public struct DialogueLaunchSettings
     public string SceneRetour;
     public bool EcranReussiteSimple;
     public string IdDefi;
+    public bool EstPoleEmotion;   // lancé depuis un pôle émotion du Monde : affiche le tutoriel du pôle
 }
 
 public static class DialogueLaunchContext
@@ -16,7 +17,7 @@ public static class DialogueLaunchContext
     static bool isPending;
 
     public static void Preparer(TextAsset json, Sprite fond, bool estDefi, string sceneRetour,
-        bool ecranReussiteSimple = false, string idDefi = "")
+        bool ecranReussiteSimple = false, string idDefi = "", bool estPoleEmotion = false)
     {
         settings = new DialogueLaunchSettings
         {
@@ -25,7 +26,8 @@ public static class DialogueLaunchContext
             EstDefi = estDefi,
             SceneRetour = sceneRetour,
             EcranReussiteSimple = ecranReussiteSimple,
-            IdDefi = idDefi
+            IdDefi = idDefi,
+            EstPoleEmotion = estPoleEmotion
         };
         isPending = true;
     }

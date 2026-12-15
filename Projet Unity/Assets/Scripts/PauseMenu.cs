@@ -19,7 +19,7 @@ using UnityEngine.InputSystem;
 /// À placer sur la RACINE du prefab « Pause », qui contient tous les éléments de l'interface.
 /// Les autres scripts peuvent lire PauseMenu.EstEnPause pour ignorer leurs commandes.
 /// </summary>
-public class PauseMenu : MonoBehaviour
+public partial class PauseMenu : MonoBehaviour   // partie « liste des tutoriels » : PauseMenuTutoriels.cs
 {
     [Serializable]
     class PositionRetourScene
@@ -33,7 +33,7 @@ public class PauseMenu : MonoBehaviour
     /// <summary>Vrai pendant la pause (et une image après, pour ne pas laisser passer la touche de fermeture).</summary>
     public static bool EstEnPause { get; private set; }
 
-    enum Etat { Ferme, Pause, Parametres, ConfirmationQuitter }
+    enum Etat { Ferme, Pause, Parametres, ConfirmationQuitter, Tutoriels, TutorielOuvert }
 
     [Header("Bouton toujours visible")]
     [SerializeField] Button boutonPause;
@@ -96,6 +96,7 @@ public class PauseMenu : MonoBehaviour
         Brancher(boutonParametres, OuvrirParametres);
         Brancher(boutonQuitter, DemanderQuitter);
         CreerBoutonQuitterScene();
+        CreerBoutonTutoriels();
         Brancher(boutonNonQuitter, AnnulerQuitter);
         Brancher(boutonOuiQuitter, ConfirmerQuitter);
 
@@ -282,6 +283,7 @@ public class PauseMenu : MonoBehaviour
             AllerA(Etat.Pause);
 
         if (etat != Etat.Ferme) MaintenirFocus();
+        if (etat == Etat.Tutoriels) MettreAJourDefilementListe();
     }
 
     void LateUpdate()
@@ -318,6 +320,13 @@ public class PauseMenu : MonoBehaviour
             case Etat.ConfirmationQuitter:
                 AnnulerQuitter();
                 break;
+            case Etat.Tutoriels:
+                AllerA(Etat.Pause);
+                break;
+            case Etat.TutorielOuvert:
+                // Ferme le tutoriel revu : sa fermeture ramène à la liste
+                GestionnaireTutoriels.Instance.FermerTutorielOuvert();
+                break;
         }
     }
 
@@ -345,8 +354,11 @@ public class PauseMenu : MonoBehaviour
     {
         if (etat == Etat.Ferme) return;
 
+        bool tutorielRevuOuvert = etat == Etat.TutorielOuvert;
         etat = Etat.Ferme;
         cibleFocus = null;
+        if (tutorielRevuOuvert) GestionnaireTutoriels.Instance.FermerTutorielOuvert();
+        AfficherFenetreTutoriels(false);
         if (panneauPause != null) panneauPause.SetActive(false);
         if (panneauConfirmationQuitter != null) panneauConfirmationQuitter.SetActive(false);
         if (menuParametres != null) menuParametres.SetActive(false);
@@ -452,6 +464,10 @@ public class PauseMenu : MonoBehaviour
             }
         }
 
+        // Liste des tutoriels : seule fenêtre visible sur le fond assombri.
+        // Tutoriel revu (TutorielOuvert) : rien du menu pause n'est affiché, seulement le pop-up.
+        AfficherFenetreTutoriels(nouvelEtat == Etat.Tutoriels);
+
         if (panneauConfirmationQuitter != null)
             panneauConfirmationQuitter.SetActive(confirmation);
         if (menuParametres != null)
@@ -463,7 +479,12 @@ public class PauseMenu : MonoBehaviour
         {
             case Etat.Pause:
                 cibleFocus = boutonContinuer != null ? boutonContinuer.gameObject : null;
+                MettreAJourBoutonTutoriels();
                 break;
+            case Etat.Tutoriels:
+                cibleFocus = PremierElementListe();
+                break;
+            // Etat.TutorielOuvert : pas de focus imposé, le pop-up du tutoriel est au premier plan
             case Etat.ConfirmationQuitter:
                 // Le focus est sur « Non » : un appui involontaire sur Entrée ne ferme pas le jeu
                 cibleFocus = boutonNonQuitter != null ? boutonNonQuitter.gameObject : null;

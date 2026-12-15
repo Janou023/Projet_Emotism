@@ -13,6 +13,8 @@ public class ContenuTutoriel : ScriptableObject
 {
     public string id;
     public string titre;
+    [Tooltip("Une fois vu, le tutoriel peut être revu depuis « Tutoriels » dans le menu pause.")]
+    public bool dansListeTutoriels = true;
 
     [TextArea(3, 8)]
     public string texte;
@@ -35,6 +37,18 @@ public class ContenuTutoriel : ScriptableObject
     public AlignementVertical alignementVertical = AlignementVertical.Milieu;
     [Tooltip("Texte du bouton de la dernière page. Vide = « Continuer ».")]
     public string texteBoutonFermer = "";
+
+    [Header("Boutons (bas de la fenêtre)")]
+    [Range(60f, 300f)] public float largeurBoutons = 150f;
+    [Range(24f, 100f), Tooltip("Hauteur des boutons : la zone de texte remonte pour leur laisser la place.")]
+    public float hauteurBoutons = 42f;
+    [Range(8f, 40f)] public float tailleTexteBoutons = 16f;
+
+    /// <summary>Taille du texte d'une page : la sienne si elle est personnalisée, sinon celle du tutoriel.</summary>
+    public float TailleTextePage(PageTutoriel page)
+    {
+        return page != null && page.tailleTextePerso ? page.tailleTexte : tailleTexte;
+    }
 
     /// <summary>Pages à afficher : celles de la liste, ou une page avec le texte simple.</summary>
     public List<PageTutoriel> PagesAffichees()
@@ -79,6 +93,11 @@ public class PageTutoriel
 {
     [TextArea(3, 8)]
     public string texte;
+
+    [Tooltip("Faux : la page utilise la taille du texte du tutoriel.")]
+    public bool tailleTextePerso = false;
+    [Range(8f, 48f), Tooltip("Taille maximale : le texte rétrécit tout seul s'il ne rentre pas.")]
+    public float tailleTexte = 18f;
 
     public TypeMedia typeMedia = TypeMedia.Aucun;
 

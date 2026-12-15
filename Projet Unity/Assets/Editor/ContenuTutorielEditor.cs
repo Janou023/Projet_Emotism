@@ -13,12 +13,13 @@ public class ContenuTutorielEditor : Editor
     SerializedProperty id, titre, texte, pages;
     SerializedProperty tailleAutomatique, largeurPourcent, hauteurPourcent;
     SerializedProperty tailleTitre, tailleTexte, alignementHorizontal, alignementVertical, texteBoutonFermer;
+    SerializedProperty largeurBoutons, hauteurBoutons, tailleTexteBoutons;
 
     int pageApercu;
     static int formatEcran;   // 0 = 16:9, 1 = 16:10, 2 = 4:3
     static readonly string[] NomsFormats = { "Écran 16:9", "Écran 16:10", "Écran 4:3" };
     static readonly float[] RatiosFormats = { 16f / 9f, 16f / 10f, 4f / 3f };
-    static bool sectionFenetre = true, sectionTexte = true;
+    static bool sectionFenetre = true, sectionTexte = true, sectionBoutons = true;
 
     // Mise en page du vrai panneau (lue dans le prefab Resources/Tutoriels/PanneauTutoriel)
     bool panneauLu;
@@ -49,6 +50,9 @@ public class ContenuTutorielEditor : Editor
         alignementHorizontal = serializedObject.FindProperty("alignementHorizontal");
         alignementVertical = serializedObject.FindProperty("alignementVertical");
         texteBoutonFermer = serializedObject.FindProperty("texteBoutonFermer");
+        largeurBoutons = serializedObject.FindProperty("largeurBoutons");
+        hauteurBoutons = serializedObject.FindProperty("hauteurBoutons");
+        tailleTexteBoutons = serializedObject.FindProperty("tailleTexteBoutons");
     }
 
     public override bool RequiresConstantRepaint()
@@ -67,6 +71,8 @@ public class ContenuTutorielEditor : Editor
 
         EditorGUILayout.PropertyField(id, new GUIContent("Identifiant", "Unique : sert à retenir si le tutoriel a déjà été vu."));
         EditorGUILayout.PropertyField(titre, new GUIContent("Titre"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("dansListeTutoriels"), new GUIContent("Dans la liste du menu pause",
+            "Une fois vu, le tutoriel peut être revu depuis « Tutoriels » dans le menu pause."));
         EditorGUILayout.Space(6);
 
         // ---------------- pages
@@ -108,9 +114,20 @@ public class ContenuTutorielEditor : Editor
         if (sectionTexte)
         {
             EditorGUILayout.PropertyField(tailleTitre, new GUIContent("Taille du titre"));
-            EditorGUILayout.PropertyField(tailleTexte, new GUIContent("Taille du texte", "Taille maximale : en jeu, le texte rétrécit tout seul s'il ne rentre pas."));
+            EditorGUILayout.PropertyField(tailleTexte, new GUIContent("Taille du texte", "Taille par défaut des pages (chaque page peut avoir la sienne). "
+                + "Taille maximale : en jeu, le texte rétrécit tout seul s'il ne rentre pas."));
             EditorGUILayout.PropertyField(alignementHorizontal, new GUIContent("Alignement"));
             EditorGUILayout.PropertyField(alignementVertical, new GUIContent("Position verticale"));
+        }
+        EditorGUILayout.EndFoldoutHeaderGroup();
+
+        // ---------------- boutons
+        sectionBoutons = EditorGUILayout.BeginFoldoutHeaderGroup(sectionBoutons, "Boutons (bas de la fenêtre)");
+        if (sectionBoutons)
+        {
+            EditorGUILayout.PropertyField(largeurBoutons, new GUIContent("Largeur des boutons"));
+            EditorGUILayout.PropertyField(hauteurBoutons, new GUIContent("Hauteur des boutons", "La zone de texte remonte pour leur laisser la place."));
+            EditorGUILayout.PropertyField(tailleTexteBoutons, new GUIContent("Taille du texte des boutons"));
             EditorGUILayout.PropertyField(texteBoutonFermer, new GUIContent("Bouton de fin", "Texte du bouton de la dernière page. Vide = « Continuer »."));
         }
         EditorGUILayout.EndFoldoutHeaderGroup();
@@ -164,6 +181,21 @@ public class ContenuTutorielEditor : Editor
         {
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.PropertyField(texteP, new GUIContent("Texte"));
+            SerializedProperty perso = page.FindPropertyRelative("tailleTextePerso");
+            SerializedProperty taillePage = page.FindPropertyRelative("tailleTexte");
+            EditorGUILayout.BeginHorizontal();
+            bool avant = perso.boolValue;
+            EditorGUILayout.PropertyField(perso, new GUIContent("Taille du texte perso.",
+                "Décoché : la page utilise la taille du texte du tutoriel (section Texte)."));
+            // À l'activation, on part de la taille du tutoriel
+            if (!avant && perso.boolValue) taillePage.floatValue = tailleTexte.floatValue;
+            EditorGUILayout.EndHorizontal();
+            if (perso.boolValue)
+            {
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(taillePage, new GUIContent("Taille"));
+                EditorGUI.indentLevel--;
+            }
             EditorGUILayout.PropertyField(type, new GUIContent("Média"));
             if (EditorGUI.EndChangeCheck()) pageApercu = i;
 
@@ -250,6 +282,8 @@ public class ContenuTutorielEditor : Editor
         SerializedProperty page = pages.GetArrayElementAtIndex(i);
         // Le nouvel élément copie le précédent : on le remet à zéro
         page.FindPropertyRelative("texte").stringValue = i == 0 ? texte.stringValue : "";
+        page.FindPropertyRelative("tailleTextePerso").boolValue = false;
+        page.FindPropertyRelative("tailleTexte").floatValue = tailleTexte.floatValue;
         page.FindPropertyRelative("typeMedia").enumValueIndex = 0;
         page.FindPropertyRelative("image").objectReferenceValue = null;
         page.FindPropertyRelative("imagesGif").arraySize = 0;
@@ -365,7 +399,7 @@ public class ContenuTutorielEditor : Editor
         {
             GUIStyle styleTexte = new GUIStyle(EditorStyles.label)
             {
-                fontSize = Mathf.Max(6, Mathf.RoundToInt(c.tailleTexte * echelle)),
+                fontSize = Mathf.Max(6, Mathf.RoundToInt(c.TailleTextePage(page) * echelle)),
                 wordWrap = true,
                 richText = true,
                 alignment = AncreTexte(c.alignementHorizontal, c.alignementVertical)
@@ -378,22 +412,25 @@ public class ContenuTutorielEditor : Editor
         GUIStyle styleBouton = new GUIStyle(EditorStyles.label)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Max(6, Mathf.RoundToInt(16f * echelle)),
+            fontSize = Mathf.Max(6, Mathf.RoundToInt(c.tailleTexteBoutons * echelle)),
             clipping = TextClipping.Overflow
         };
         styleBouton.normal.textColor = couleurTexte;
-        Rect bouton = new Rect(zone.xMax - (14f + 150f) * echelle, zone.yMax - (14f + 42f) * echelle, 150f * echelle, 42f * echelle);
+        float marge = TutorielPopUP.MargeBouton;
+        Rect bouton = new Rect(zone.xMax - (marge + c.largeurBoutons) * echelle, zone.yMax - (marge + c.hauteurBoutons) * echelle,
+            c.largeurBoutons * echelle, c.hauteurBoutons * echelle);
         EditorGUI.DrawRect(bouton, CouleurBouton);
         bool derniere = pageApercu >= liste.Count - 1;
         string fin = string.IsNullOrWhiteSpace(c.texteBoutonFermer) ? "Continuer" : c.texteBoutonFermer;
         GUI.Label(bouton, derniere ? fin : "Suivant", styleBouton);
         if (liste.Count > 1)
         {
-            GUI.Label(new Rect(zone.center.x - 40f * echelle, bouton.y, 80f * echelle, bouton.height),
+            float largeurIndicateur = TutorielPopUP.LargeurIndicateurPage;
+            GUI.Label(new Rect(zone.center.x - largeurIndicateur * 0.5f * echelle, bouton.y, largeurIndicateur * echelle, bouton.height),
                 (pageApercu + 1) + " / " + liste.Count, styleBouton);
             if (pageApercu > 0)
             {
-                Rect precedent = new Rect(zone.x + 14f * echelle, bouton.y, bouton.width, bouton.height);
+                Rect precedent = new Rect(zone.x + marge * echelle, bouton.y, bouton.width, bouton.height);
                 EditorGUI.DrawRect(precedent, CouleurBouton);
                 GUI.Label(precedent, "Précédent", styleBouton);
             }

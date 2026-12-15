@@ -1609,8 +1609,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 370}
-  m_SizeDelta: {x: 491.8159, y: 105.2682}
+  m_AnchoredPosition: {x: 0, y: 400}
+  m_SizeDelta: {x: 820, y: 210}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1352066772
 MonoBehaviour:
@@ -1621,91 +1621,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1352066770}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Emotism
-
-'
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bf5da6bb181f8074d99d8674315a156c, type: 2}
-  m_sharedMaterial: {fileID: -7494975271751240817, guid: bf5da6bb181f8074d99d8674315a156c, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 110.6
-  m_fontSizeBase: 110.6
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 17
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656bu
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -4.4213867, w: -2.2106934}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+  m_Sprite: {fileID: 21300000, guid: e0efe5afe01d4b008952e88297b9789a, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!222 &1352066773
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2896,6 +2832,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: clipAmbiance
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
       propertyPath: sonSurvolBouton
       value: 
       objectReference: {fileID: 8300000, guid: cf30b716314dc1344ad900fe5c40545a, type: 3}
@@ -2941,20 +2881,52 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
       propertyPath: musiquesParScene.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
       propertyPath: musiquesParScene.Array.data[0].clip
       value: 
-      objectReference: {fileID: 8300000, guid: 23612fb456dabd24b8972221343e28e4, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
       propertyPath: musiquesParScene.Array.data[0].volume
-      value: 0.754
+      value: 0.804
+      objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: musiquesParScene.Array.data[1].volume
+      value: 0.187
       objectReference: {fileID: 0}
     - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
       propertyPath: musiquesParScene.Array.data[0].nomScene
       value: MenuPrincipal
       objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: musiquesParScene.Array.data[1].nomScene
+      value: Monde
+      objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: musiquesParScene.Array.data[0].aleatoire
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: musiquesParScene.Array.data[0].musiques.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: musiquesParScene.Array.data[1].musiques.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: 'musiquesParScene.Array.data[0].musiques.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 23612fb456dabd24b8972221343e28e4, type: 3}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: 'musiquesParScene.Array.data[0].musiques.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 23612fb456dabd24b8972221343e28e4, type: 3}
+    - target: {fileID: 1336543115854680855, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
+      propertyPath: 'musiquesParScene.Array.data[1].musiques.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 8829a142d5e944c44829cf03a0de60af, type: 3}
     - target: {fileID: 6041412137538967950, guid: dddb0789034e9e74d99882b9ef17e153, type: 3}
       propertyPath: m_Name
       value: SoundEffectManager
