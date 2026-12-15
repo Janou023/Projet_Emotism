@@ -73,7 +73,11 @@ public class DemandeNomJoueur : MonoBehaviour
         Image fondChamp = Creer<Image>("Saisie", panneau.transform);
         fondChamp.color = Color.white;
         Ancrer(fondChamp.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(460f, 56f), new Vector2(0f, -10f));
+        // Le champ est ajouté sur un objet inactif : TMP_InputField crée sa barre (caret) dans OnEnable,
+        // et il lui faut déjà textComponent/textViewport à ce moment-là. On l'active après la configuration.
+        fondChamp.gameObject.SetActive(false);
         champ = fondChamp.gameObject.AddComponent<TMP_InputField>();
+        champ.targetGraphic = fondChamp;
 
         RectTransform zoneTexte = Creer<RectTransform>("Zone", fondChamp.transform);
         zoneTexte.gameObject.AddComponent<RectMask2D>();
@@ -93,6 +97,13 @@ public class DemandeNomJoueur : MonoBehaviour
         champ.placeholder = indication;
         champ.characterLimit = NomJoueur.LongueurMax;
         champ.lineType = TMP_InputField.LineType.SingleLine;
+        // Barre clignotante bien visible (sinon le joueur ne sait pas qu'il peut écrire)
+        champ.caretWidth = 3;
+        champ.caretBlinkRate = 0.85f;
+        champ.customCaretColor = true;
+        champ.caretColor = new Color(0.1f, 0.1f, 0.1f, 1f);
+        champ.selectionColor = new Color(0.38f, 0.66f, 0.4f, 0.5f);
+        fondChamp.gameObject.SetActive(true);
         champ.text = NomJoueur.Nettoyer(prenomPropose);
         champ.onValueChanged.AddListener(_ => MettreAJourBouton());
         champ.onSubmit.AddListener(_ => Valider());
@@ -109,6 +120,20 @@ public class DemandeNomJoueur : MonoBehaviour
         else
             EventSystem.current.SetSelectedGameObject(champ.gameObject);
         champ.ActivateInputField();
+        StartCoroutine(ReactiverChamp());
+    }
+
+    // Le focus est souvent perdu dans la frame de création (surtout en WebGL) : on le redonne ensuite.
+    System.Collections.IEnumerator ReactiverChamp()
+    {
+        yield return null;
+        yield return null;
+        if (champ == null) yield break;
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(champ.gameObject);
+        champ.Select();
+        champ.ActivateInputField();
+        champ.MoveTextEnd(false);
     }
 
     void MettreAJourBouton()
